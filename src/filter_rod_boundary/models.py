@@ -20,7 +20,7 @@ class DetectionConfig:
     spacing_penalty_weight: float = 0.8
     min_ok_confidence: float = 0.45
     min_low_confidence: float = 0.25
-    enable_alignment: bool = True
+    enable_alignment: bool = False
     min_alignment_angle_deg: float = 0.5
 
 

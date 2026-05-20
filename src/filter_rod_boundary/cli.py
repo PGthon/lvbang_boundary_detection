@@ -76,7 +76,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--min-peak-distance", type=int, default=80)
     parser.add_argument("--end-margin-ratio", type=float, default=0.08)
     parser.add_argument("--response-band-half-height", type=int, default=0)
-    parser.add_argument("--no-alignment", action="store_true", help="Disable rod axis alignment estimation")
+    parser.add_argument("--enable-alignment", action="store_true", help="Enable experimental rod axis alignment")
+    parser.add_argument("--no-alignment", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--no-debug", action="store_true", help="Do not save response debug images")
     return parser
 
@@ -97,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
         min_peak_distance=args.min_peak_distance,
         end_margin_ratio=args.end_margin_ratio,
         response_band_half_height=args.response_band_half_height,
-        enable_alignment=not args.no_alignment,
+        enable_alignment=args.enable_alignment and not args.no_alignment,
     )
     image_paths = _iter_bmp_paths(input_path)
     rows: list[dict[str, str]] = []

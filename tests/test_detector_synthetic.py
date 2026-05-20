@@ -67,7 +67,7 @@ def test_detect_segments_finds_four_internal_lines() -> None:
 
 
 def test_detect_segments_records_alignment_for_tilted_rod() -> None:
-    cfg = DetectionConfig(min_peak_distance=30, end_margin_ratio=0.05)
+    cfg = DetectionConfig(min_peak_distance=30, end_margin_ratio=0.05, enable_alignment=True)
     image = make_tilted_synthetic_image(angle_deg=5.0)
 
     result = detect_segments(image, "tilted.bmp", cfg)
@@ -75,6 +75,16 @@ def test_detect_segments_records_alignment_for_tilted_rod() -> None:
     assert abs(result.alignment.angle_deg) > 3.0
     assert result.alignment.used
     assert len(result.lines) == 4
+
+
+def test_detect_segments_does_not_align_by_default() -> None:
+    cfg = DetectionConfig(min_peak_distance=30, end_margin_ratio=0.05)
+    image = make_tilted_synthetic_image(angle_deg=5.0)
+
+    result = detect_segments(image, "tilted.bmp", cfg)
+
+    assert result.alignment.angle_deg == 0.0
+    assert not result.alignment.used
 
 
 def test_peak_selection_prefers_expected_spacing_over_strong_false_peak() -> None:
