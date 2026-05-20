@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 
 from filter_rod_boundary.bmp_io import write_rgb_bmp
-from filter_rod_boundary.measurements import segment_boundary_xs
+from filter_rod_boundary.measurements import rod_endpoint_xs, segment_boundary_xs, segment_lengths_px
 from filter_rod_boundary.models import DetectionResult
 
 DISTANCE_COLOR = np.array([20, 220, 90], dtype=np.uint8)
@@ -69,6 +69,7 @@ def _draw_distance_markers(rgb: np.ndarray, result: DetectionResult) -> None:
     y0, y1 = result.roi.y0, result.roi.y1
     height = rgb.shape[0]
     width = rgb.shape[1]
+    lengths = segment_lengths_px(result)
     for idx, (left, right) in enumerate(zip(boundary_xs, boundary_xs[1:])):
         left_x = int(round(left))
         right_x = int(round(right))
@@ -88,7 +89,8 @@ def _draw_distance_markers(rgb: np.ndarray, result: DetectionResult) -> None:
             tick_y1 = min(height, marker_y + 4)
             rgb[tick_y0:tick_y1, tick_x : min(width, tick_x + 1)] = DISTANCE_COLOR
 
-        label = f"{int(round(right - left))}px"
+        length = lengths[idx] if idx < len(lengths) else right - left
+        label = f"{int(round(length))}px"
         text_width, text_height = _text_size(label, scale=2)
         label_x = int(round((left_x + right_x - text_width) / 2))
         label_x = int(np.clip(label_x, 0, max(0, width - text_width)))
@@ -104,7 +106,7 @@ def make_overlay(gray: np.ndarray, result: DetectionResult) -> np.ndarray:
     rgb = _to_rgb(gray)
     y0, y1 = result.roi.y0, result.roi.y1
 
-    for end_x in (result.roi.x0, result.roi.x1):
+    for end_x in rod_endpoint_xs(result):
         x = int(round(end_x))
         x_start = max(0, x - 2)
         x_end = min(rgb.shape[1], x + 3)

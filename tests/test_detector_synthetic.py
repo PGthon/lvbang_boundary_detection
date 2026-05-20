@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import numpy as np
+from scipy import ndimage
 
 from filter_rod_boundary.bmp_io import read_gray_bmp
 from filter_rod_boundary.detector import (
@@ -28,6 +29,11 @@ def make_synthetic_image(
     image[20:45, 120:150] = 210
     image[112:135, 250:280] = 180
     return image
+
+
+def make_tilted_synthetic_image(angle_deg: float = 5.0) -> np.ndarray:
+    image = make_synthetic_image(width=460, height=220, lines=(110, 170, 310, 370))
+    return ndimage.rotate(image, angle_deg, reshape=False, order=1, mode="constant", cval=0).astype(np.uint8)
 
 
 def test_estimate_rod_roi_finds_horizontal_body() -> None:
@@ -58,6 +64,17 @@ def test_detect_segments_finds_four_internal_lines() -> None:
     assert xs == sorted(xs)
     np.testing.assert_allclose(xs, [80, 130, 250, 300], atol=3)
     assert min(line.confidence for line in result.lines) > 0.5
+
+
+def test_detect_segments_records_alignment_for_tilted_rod() -> None:
+    cfg = DetectionConfig(min_peak_distance=30, end_margin_ratio=0.05)
+    image = make_tilted_synthetic_image(angle_deg=5.0)
+
+    result = detect_segments(image, "tilted.bmp", cfg)
+
+    assert abs(result.alignment.angle_deg) > 3.0
+    assert result.alignment.used
+    assert len(result.lines) == 4
 
 
 def test_peak_selection_prefers_expected_spacing_over_strong_false_peak() -> None:

@@ -31,6 +31,8 @@ def test_cli_writes_csv_overlay_and_debug(tmp_path: Path) -> None:
     rows = list(csv.DictReader(result_csv.open(newline="", encoding="utf-8")))
     assert len(rows) == 1
     assert rows[0]["status"] == "ok"
+    assert rows[0]["alignment_angle_deg"]
+    assert rows[0]["alignment_used"] in {"true", "false"}
     assert rows[0]["rod_left_x"]
     assert rows[0]["rod_right_x"]
     assert rows[0]["total_length_px"]

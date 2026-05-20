@@ -6,6 +6,7 @@ import numpy as np
 from scipy import ndimage
 from scipy.signal import find_peaks, peak_prominences
 
+from filter_rod_boundary.alignment import estimate_rod_alignment
 from filter_rod_boundary.models import DetectionConfig, DetectionResult, DetectedLine, RodRoi
 
 
@@ -173,6 +174,7 @@ def _select_by_strength_and_spacing(
 def detect_segments(gray: np.ndarray, image_path: str, cfg: DetectionConfig | None = None) -> DetectionResult:
     cfg = cfg or DetectionConfig()
     roi = estimate_rod_roi(gray, cfg)
+    alignment = estimate_rod_alignment(gray, roi, cfg)
     response_x, response_y = compute_line_response(gray, roi, cfg)
     selected_x, confidences, candidate_x = _select_peaks(response_x, response_y, cfg)
 
@@ -199,4 +201,5 @@ def detect_segments(gray: np.ndarray, image_path: str, cfg: DetectionConfig | No
         response_x=response_x,
         response_y=response_y,
         candidate_x=candidate_x,
+        alignment=alignment,
     )

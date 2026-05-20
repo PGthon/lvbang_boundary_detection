@@ -20,6 +20,8 @@ class DetectionConfig:
     spacing_penalty_weight: float = 0.8
     min_ok_confidence: float = 0.45
     min_low_confidence: float = 0.25
+    enable_alignment: bool = True
+    min_alignment_angle_deg: float = 0.5
 
 
 @dataclass(frozen=True)
@@ -45,6 +47,19 @@ class DetectedLine:
     response: float
 
 
+@dataclass(frozen=True)
+class RodAlignment:
+    angle_deg: float = 0.0
+    used: bool = False
+    axis_x: float = 1.0
+    axis_y: float = 0.0
+    center_y: float = 0.0
+    left_s: float = 0.0
+    right_s: float = 0.0
+    left_x: float = 0.0
+    right_x: float = 0.0
+
+
 @dataclass
 class DetectionResult:
     image_path: str
@@ -55,3 +70,4 @@ class DetectionResult:
     response_x: np.ndarray = field(repr=False)
     response_y: np.ndarray = field(repr=False)
     candidate_x: list[int] = field(default_factory=list)
+    alignment: RodAlignment = field(default_factory=RodAlignment)

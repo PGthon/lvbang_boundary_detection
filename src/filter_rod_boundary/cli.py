@@ -36,6 +36,8 @@ def _row_for_result(result: DetectionResult, expected_lines: int) -> dict[str, s
         "image_path": result.image_path,
         "status": result.status,
         "overall_confidence": f"{result.overall_confidence:.4f}",
+        "alignment_angle_deg": f"{result.alignment.angle_deg:.3f}",
+        "alignment_used": "true" if result.alignment.used else "false",
         "roi_x0": str(result.roi.x0),
         "roi_y0": str(result.roi.y0),
         "roi_x1": str(result.roi.x1),
@@ -74,6 +76,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--min-peak-distance", type=int, default=80)
     parser.add_argument("--end-margin-ratio", type=float, default=0.08)
     parser.add_argument("--response-band-half-height", type=int, default=0)
+    parser.add_argument("--no-alignment", action="store_true", help="Disable rod axis alignment estimation")
     parser.add_argument("--no-debug", action="store_true", help="Do not save response debug images")
     return parser
 
@@ -94,6 +97,7 @@ def main(argv: list[str] | None = None) -> int:
         min_peak_distance=args.min_peak_distance,
         end_margin_ratio=args.end_margin_ratio,
         response_band_half_height=args.response_band_half_height,
+        enable_alignment=not args.no_alignment,
     )
     image_paths = _iter_bmp_paths(input_path)
     rows: list[dict[str, str]] = []
@@ -110,6 +114,8 @@ def main(argv: list[str] | None = None) -> int:
         "image_path",
         "status",
         "overall_confidence",
+        "alignment_angle_deg",
+        "alignment_used",
         "roi_x0",
         "roi_y0",
         "roi_x1",
