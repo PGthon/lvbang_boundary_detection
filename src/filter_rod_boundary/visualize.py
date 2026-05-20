@@ -7,10 +7,95 @@ import numpy as np
 from filter_rod_boundary.bmp_io import write_rgb_bmp
 from filter_rod_boundary.models import DetectionResult
 
+DISTANCE_COLOR = np.array([20, 220, 90], dtype=np.uint8)
+TEXT_SHADOW_COLOR = np.array([0, 70, 25], dtype=np.uint8)
+
+_GLYPHS = {
+    "0": ("111", "101", "101", "101", "111"),
+    "1": ("010", "110", "010", "010", "111"),
+    "2": ("111", "001", "111", "100", "111"),
+    "3": ("111", "001", "111", "001", "111"),
+    "4": ("101", "101", "111", "001", "001"),
+    "5": ("111", "100", "111", "001", "111"),
+    "6": ("111", "100", "111", "101", "111"),
+    "7": ("111", "001", "010", "010", "010"),
+    "8": ("111", "101", "111", "101", "111"),
+    "9": ("111", "101", "111", "001", "111"),
+    "p": ("110", "101", "110", "100", "100"),
+    "x": ("101", "101", "010", "101", "101"),
+}
+
 
 def _to_rgb(gray: np.ndarray) -> np.ndarray:
     base = np.asarray(gray, dtype=np.uint8)
     return np.repeat(base[:, :, None], 3, axis=2)
+
+
+def _text_size(text: str, scale: int) -> tuple[int, int]:
+    glyph_width = 3 * scale
+    glyph_height = 5 * scale
+    if not text:
+        return 0, glyph_height
+    return len(text) * glyph_width + (len(text) - 1) * scale, glyph_height
+
+
+def _draw_text(rgb: np.ndarray, x: int, y: int, text: str, color: np.ndarray, scale: int = 2) -> None:
+    cursor_x = x
+    for char in text:
+        glyph = _GLYPHS.get(char)
+        if glyph is None:
+            cursor_x += 4 * scale
+            continue
+        for row_idx, row in enumerate(glyph):
+            for col_idx, value in enumerate(row):
+                if value != "1":
+                    continue
+                y0 = y + row_idx * scale
+                x0 = cursor_x + col_idx * scale
+                y1 = min(rgb.shape[0], y0 + scale)
+                x1 = min(rgb.shape[1], x0 + scale)
+                if y1 > 0 and x1 > 0:
+                    rgb[max(0, y0) : y1, max(0, x0) : x1] = color
+        cursor_x += 4 * scale
+
+
+def _draw_distance_markers(rgb: np.ndarray, result: DetectionResult) -> None:
+    lines = sorted(result.lines, key=lambda line: line.x)
+    if len(lines) < 2:
+        return
+
+    y0, y1 = result.roi.y0, result.roi.y1
+    height = rgb.shape[0]
+    width = rgb.shape[1]
+    for idx, (left, right) in enumerate(zip(lines, lines[1:])):
+        left_x = int(round(left.x))
+        right_x = int(round(right.x))
+        if right_x <= left_x:
+            continue
+
+        marker_y = y0 + 10 + idx * 10
+        if y1 - y0 > 4:
+            marker_y = int(np.clip(marker_y, y0 + 2, y1 - 2))
+        marker_y = int(np.clip(marker_y, 0, height - 1))
+
+        x_start = max(0, left_x)
+        x_end = min(width - 1, right_x)
+        rgb[marker_y, x_start : x_end + 1] = DISTANCE_COLOR
+        for tick_x in (x_start, x_end):
+            tick_y0 = max(0, marker_y - 3)
+            tick_y1 = min(height, marker_y + 4)
+            rgb[tick_y0:tick_y1, tick_x : min(width, tick_x + 1)] = DISTANCE_COLOR
+
+        label = f"{int(round(right.x - left.x))}px"
+        text_width, text_height = _text_size(label, scale=2)
+        label_x = int(round((left_x + right_x - text_width) / 2))
+        label_x = int(np.clip(label_x, 0, max(0, width - text_width)))
+        label_y = marker_y - text_height - 2
+        if label_y < 0:
+            label_y = min(height - text_height, marker_y + 2)
+        label_y = int(np.clip(label_y, 0, max(0, height - text_height)))
+        _draw_text(rgb, label_x + 1, label_y + 1, label, TEXT_SHADOW_COLOR, scale=2)
+        _draw_text(rgb, label_x, label_y, label, DISTANCE_COLOR, scale=2)
 
 
 def make_overlay(gray: np.ndarray, result: DetectionResult) -> np.ndarray:
@@ -28,6 +113,7 @@ def make_overlay(gray: np.ndarray, result: DetectionResult) -> np.ndarray:
         x_start = max(0, x - 2)
         x_end = min(rgb.shape[1], x + 3)
         rgb[y0:y1, x_start:x_end] = [255, 32, 32]
+    _draw_distance_markers(rgb, result)
     return rgb
 
 

@@ -45,6 +45,12 @@ def _row_for_result(result: DetectionResult, expected_lines: int) -> dict[str, s
         else:
             row[f"line_{idx + 1}_x"] = ""
             row[f"line_{idx + 1}_confidence"] = ""
+    for idx in range(max(0, expected_lines - 1)):
+        key = f"distance_{idx + 1}_{idx + 2}_px"
+        if idx + 1 < len(result.lines):
+            row[key] = f"{result.lines[idx + 1].x - result.lines[idx].x:.2f}"
+        else:
+            row[key] = ""
     return row
 
 
@@ -99,6 +105,8 @@ def main(argv: list[str] | None = None) -> int:
     ]
     for idx in range(args.expected_lines):
         fieldnames.extend([f"line_{idx + 1}_x", f"line_{idx + 1}_confidence"])
+    for idx in range(max(0, args.expected_lines - 1)):
+        fieldnames.append(f"distance_{idx + 1}_{idx + 2}_px")
 
     with (output_dir / "results.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fieldnames)

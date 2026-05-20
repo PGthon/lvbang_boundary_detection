@@ -33,6 +33,10 @@ def test_cli_writes_csv_overlay_and_debug(tmp_path: Path) -> None:
     assert rows[0]["status"] == "ok"
     assert rows[0]["line_1_x"]
     assert rows[0]["line_4_x"]
+    assert rows[0]["distance_1_2_px"]
+    assert rows[0]["distance_2_3_px"]
+    assert rows[0]["distance_3_4_px"]
+    assert "distance_4_5_px" not in rows[0]
     assert "line_5_x" not in rows[0]
     assert (output_dir / "overlays" / "sample.bmp").exists()
     assert (output_dir / "debug" / "sample_response.bmp").exists()

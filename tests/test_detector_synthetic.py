@@ -134,6 +134,20 @@ def test_make_overlay_draws_detected_lines() -> None:
         assert overlay[result.roi.y0 + 2, x, 1] < 80
 
 
+def test_make_overlay_draws_distance_markers_between_lines() -> None:
+    cfg = DetectionConfig(min_peak_distance=30, end_margin_ratio=0.05)
+    image = make_synthetic_image()
+    result = detect_segments(image, "synthetic.bmp", cfg)
+
+    overlay = make_overlay(image, result)
+
+    first_x = int(round(result.lines[0].x))
+    second_x = int(round(result.lines[1].x))
+    marker_x = (first_x + second_x) // 2
+    marker_y = min(result.roi.y1 - 2, result.roi.y0 + 10)
+    assert overlay[marker_y, marker_x].tolist() == [20, 220, 90]
+
+
 def test_save_response_debug_writes_bmp(tmp_path: Path) -> None:
     cfg = DetectionConfig(min_peak_distance=30, end_margin_ratio=0.05)
     image = make_synthetic_image()
