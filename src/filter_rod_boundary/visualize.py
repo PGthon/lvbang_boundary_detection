@@ -5,9 +5,11 @@ from pathlib import Path
 import numpy as np
 
 from filter_rod_boundary.bmp_io import write_rgb_bmp
+from filter_rod_boundary.measurements import segment_boundary_xs
 from filter_rod_boundary.models import DetectionResult
 
 DISTANCE_COLOR = np.array([20, 220, 90], dtype=np.uint8)
+ENDPOINT_COLOR = np.array([255, 160, 0], dtype=np.uint8)
 TEXT_SHADOW_COLOR = np.array([0, 70, 25], dtype=np.uint8)
 
 _GLYPHS = {
@@ -60,16 +62,16 @@ def _draw_text(rgb: np.ndarray, x: int, y: int, text: str, color: np.ndarray, sc
 
 
 def _draw_distance_markers(rgb: np.ndarray, result: DetectionResult) -> None:
-    lines = sorted(result.lines, key=lambda line: line.x)
-    if len(lines) < 2:
+    boundary_xs = segment_boundary_xs(result)
+    if len(boundary_xs) < 2:
         return
 
     y0, y1 = result.roi.y0, result.roi.y1
     height = rgb.shape[0]
     width = rgb.shape[1]
-    for idx, (left, right) in enumerate(zip(lines, lines[1:])):
-        left_x = int(round(left.x))
-        right_x = int(round(right.x))
+    for idx, (left, right) in enumerate(zip(boundary_xs, boundary_xs[1:])):
+        left_x = int(round(left))
+        right_x = int(round(right))
         if right_x <= left_x:
             continue
 
@@ -86,7 +88,7 @@ def _draw_distance_markers(rgb: np.ndarray, result: DetectionResult) -> None:
             tick_y1 = min(height, marker_y + 4)
             rgb[tick_y0:tick_y1, tick_x : min(width, tick_x + 1)] = DISTANCE_COLOR
 
-        label = f"{int(round(right.x - left.x))}px"
+        label = f"{int(round(right - left))}px"
         text_width, text_height = _text_size(label, scale=2)
         label_x = int(round((left_x + right_x - text_width) / 2))
         label_x = int(np.clip(label_x, 0, max(0, width - text_width)))
@@ -101,6 +103,12 @@ def _draw_distance_markers(rgb: np.ndarray, result: DetectionResult) -> None:
 def make_overlay(gray: np.ndarray, result: DetectionResult) -> np.ndarray:
     rgb = _to_rgb(gray)
     y0, y1 = result.roi.y0, result.roi.y1
+
+    for end_x in (result.roi.x0, result.roi.x1):
+        x = int(round(end_x))
+        x_start = max(0, x - 2)
+        x_end = min(rgb.shape[1], x + 3)
+        rgb[y0:y1, x_start:x_end] = ENDPOINT_COLOR
 
     for line in result.lines:
         x = int(line.x)

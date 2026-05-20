@@ -6,6 +6,7 @@ from pathlib import Path
 
 from filter_rod_boundary.bmp_io import read_gray_bmp
 from filter_rod_boundary.detector import detect_segments
+from filter_rod_boundary.measurements import rod_endpoint_xs, segment_lengths_px, total_length_px
 from filter_rod_boundary.models import DetectionConfig, DetectionResult
 from filter_rod_boundary.visualize import save_overlay, save_response_debug
 
@@ -29,6 +30,8 @@ def _safe_stem(path: Path, root: Path) -> str:
 
 
 def _row_for_result(result: DetectionResult, expected_lines: int) -> dict[str, str]:
+    left_x, right_x = rod_endpoint_xs(result)
+    full_segments = segment_lengths_px(result) if len(result.lines) == expected_lines else []
     row: dict[str, str] = {
         "image_path": result.image_path,
         "status": result.status,
@@ -37,6 +40,9 @@ def _row_for_result(result: DetectionResult, expected_lines: int) -> dict[str, s
         "roi_y0": str(result.roi.y0),
         "roi_x1": str(result.roi.x1),
         "roi_y1": str(result.roi.y1),
+        "rod_left_x": f"{left_x:.2f}",
+        "rod_right_x": f"{right_x:.2f}",
+        "total_length_px": f"{total_length_px(result):.2f}",
     }
     for idx in range(expected_lines):
         if idx < len(result.lines):
@@ -49,6 +55,12 @@ def _row_for_result(result: DetectionResult, expected_lines: int) -> dict[str, s
         key = f"distance_{idx + 1}_{idx + 2}_px"
         if idx + 1 < len(result.lines):
             row[key] = f"{result.lines[idx + 1].x - result.lines[idx].x:.2f}"
+        else:
+            row[key] = ""
+    for idx in range(max(0, expected_lines + 1)):
+        key = f"segment_{idx + 1}_px"
+        if idx < len(full_segments):
+            row[key] = f"{full_segments[idx]:.2f}"
         else:
             row[key] = ""
     return row
@@ -102,11 +114,16 @@ def main(argv: list[str] | None = None) -> int:
         "roi_y0",
         "roi_x1",
         "roi_y1",
+        "rod_left_x",
+        "rod_right_x",
+        "total_length_px",
     ]
     for idx in range(args.expected_lines):
         fieldnames.extend([f"line_{idx + 1}_x", f"line_{idx + 1}_confidence"])
     for idx in range(max(0, args.expected_lines - 1)):
         fieldnames.append(f"distance_{idx + 1}_{idx + 2}_px")
+    for idx in range(max(0, args.expected_lines + 1)):
+        fieldnames.append(f"segment_{idx + 1}_px")
 
     with (output_dir / "results.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fieldnames)

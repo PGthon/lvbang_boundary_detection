@@ -154,8 +154,27 @@ def test_make_overlay_draws_distance_markers_between_lines() -> None:
     first_x = int(round(result.lines[0].x))
     second_x = int(round(result.lines[1].x))
     marker_x = (first_x + second_x) // 2
-    marker_y = min(result.roi.y1 - 2, result.roi.y0 + 10)
+    marker_y = min(result.roi.y1 - 2, result.roi.y0 + 20)
     assert overlay[marker_y, marker_x].tolist() == [20, 220, 90]
+
+
+def test_make_overlay_draws_endpoint_markers_and_five_segment_distances() -> None:
+    cfg = DetectionConfig(min_peak_distance=30, end_margin_ratio=0.05)
+    image = make_synthetic_image()
+    result = detect_segments(image, "synthetic.bmp", cfg)
+
+    overlay = make_overlay(image, result)
+
+    left_end_x = result.roi.x0
+    right_end_x = result.roi.x1
+    first_line_x = int(round(result.lines[0].x))
+    last_line_x = int(round(result.lines[-1].x))
+    first_segment_x = (left_end_x + first_line_x) // 2
+    last_segment_x = (last_line_x + right_end_x) // 2
+    assert overlay[result.roi.y0 + 2, left_end_x].tolist() == [255, 160, 0]
+    assert overlay[result.roi.y0 + 2, min(overlay.shape[1] - 1, right_end_x)].tolist() == [255, 160, 0]
+    assert overlay[min(result.roi.y1 - 2, result.roi.y0 + 10), first_segment_x].tolist() == [20, 220, 90]
+    assert overlay[min(result.roi.y1 - 2, result.roi.y0 + 50), last_segment_x].tolist() == [20, 220, 90]
 
 
 def test_save_response_debug_writes_bmp(tmp_path: Path) -> None:

@@ -31,12 +31,18 @@ def test_cli_writes_csv_overlay_and_debug(tmp_path: Path) -> None:
     rows = list(csv.DictReader(result_csv.open(newline="", encoding="utf-8")))
     assert len(rows) == 1
     assert rows[0]["status"] == "ok"
+    assert rows[0]["rod_left_x"]
+    assert rows[0]["rod_right_x"]
+    assert rows[0]["total_length_px"]
     assert rows[0]["line_1_x"]
     assert rows[0]["line_4_x"]
     assert rows[0]["distance_1_2_px"]
     assert rows[0]["distance_2_3_px"]
     assert rows[0]["distance_3_4_px"]
     assert "distance_4_5_px" not in rows[0]
+    segments = [float(rows[0][f"segment_{idx}_px"]) for idx in range(1, 6)]
+    assert all(segment > 0 for segment in segments)
+    assert abs(sum(segments) - float(rows[0]["total_length_px"])) < 0.1
     assert "line_5_x" not in rows[0]
     assert (output_dir / "overlays" / "sample.bmp").exists()
     assert (output_dir / "debug" / "sample_response.bmp").exists()
