@@ -22,6 +22,8 @@ class DetectionConfig:
     min_low_confidence: float = 0.25
     enable_alignment: bool = False
     min_alignment_angle_deg: float = 0.5
+    enable_segment_prior_endpoints: bool = True
+    segment_length_prior: tuple[float, ...] = (0.188, 0.119, 0.384, 0.122, 0.187)
 
 
 @dataclass(frozen=True)
@@ -60,6 +62,13 @@ class RodAlignment:
     right_x: float = 0.0
 
 
+@dataclass(frozen=True)
+class RodEndpoints:
+    left_x: float
+    right_x: float
+    source: str = "roi"
+
+
 @dataclass
 class DetectionResult:
     image_path: str
@@ -71,3 +80,4 @@ class DetectionResult:
     response_y: np.ndarray = field(repr=False)
     candidate_x: list[int] = field(default_factory=list)
     alignment: RodAlignment = field(default_factory=RodAlignment)
+    endpoints: RodEndpoints | None = None

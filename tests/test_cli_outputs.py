@@ -35,6 +35,7 @@ def test_cli_writes_csv_overlay_and_debug(tmp_path: Path) -> None:
     assert rows[0]["alignment_used"] == "false"
     assert rows[0]["rod_left_x"]
     assert rows[0]["rod_right_x"]
+    assert rows[0]["endpoint_source"] == "segment_prior"
     assert rows[0]["total_length_px"]
     assert rows[0]["line_1_x"]
     assert rows[0]["line_4_x"]

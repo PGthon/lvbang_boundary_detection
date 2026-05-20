@@ -44,6 +44,7 @@ def _row_for_result(result: DetectionResult, expected_lines: int) -> dict[str, s
         "roi_y1": str(result.roi.y1),
         "rod_left_x": f"{left_x:.2f}",
         "rod_right_x": f"{right_x:.2f}",
+        "endpoint_source": result.endpoints.source if result.endpoints is not None else "alignment" if result.alignment.used else "roi",
         "total_length_px": f"{total_length_px(result):.2f}",
     }
     for idx in range(expected_lines):
@@ -78,6 +79,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--response-band-half-height", type=int, default=0)
     parser.add_argument("--enable-alignment", action="store_true", help="Enable experimental rod axis alignment")
     parser.add_argument("--no-alignment", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--no-segment-prior-endpoints", action="store_true", help="Use ROI endpoints instead of segment-prior endpoint estimates")
     parser.add_argument("--no-debug", action="store_true", help="Do not save response debug images")
     return parser
 
@@ -99,6 +101,7 @@ def main(argv: list[str] | None = None) -> int:
         end_margin_ratio=args.end_margin_ratio,
         response_band_half_height=args.response_band_half_height,
         enable_alignment=args.enable_alignment and not args.no_alignment,
+        enable_segment_prior_endpoints=not args.no_segment_prior_endpoints,
     )
     image_paths = _iter_bmp_paths(input_path)
     rows: list[dict[str, str]] = []
@@ -123,6 +126,7 @@ def main(argv: list[str] | None = None) -> int:
         "roi_y1",
         "rod_left_x",
         "rod_right_x",
+        "endpoint_source",
         "total_length_px",
     ]
     for idx in range(args.expected_lines):

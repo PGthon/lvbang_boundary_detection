@@ -7,7 +7,7 @@ from scipy import ndimage
 from scipy.signal import find_peaks, peak_prominences
 
 from filter_rod_boundary.alignment import estimate_rod_alignment
-from filter_rod_boundary.models import DetectionConfig, DetectionResult, DetectedLine, RodRoi
+from filter_rod_boundary.models import DetectionConfig, DetectionResult, DetectedLine, RodEndpoints, RodRoi
 
 
 def _odd_at_least(value: int, minimum: int = 3) -> int:
@@ -171,6 +171,37 @@ def _select_by_strength_and_spacing(
     return list(best_combo or ())
 
 
+def _estimate_segment_prior_endpoints(
+    lines: list[DetectedLine],
+    image_width: int,
+    cfg: DetectionConfig,
+) -> RodEndpoints | None:
+    prior = np.asarray(cfg.segment_length_prior, dtype=np.float64)
+    if not cfg.enable_segment_prior_endpoints:
+        return None
+    if len(lines) != cfg.expected_lines or prior.size != cfg.expected_lines + 1:
+        return None
+
+    line_xs = np.asarray(sorted(float(line.x) for line in lines), dtype=np.float64)
+    internal_distances = np.diff(line_xs)
+    internal_prior = prior[1:-1]
+    denominator = float(np.sum(internal_prior * internal_prior))
+    if denominator <= 1e-12 or np.any(internal_distances <= 0):
+        return None
+
+    total_length = float(np.sum(internal_distances * internal_prior) / denominator)
+    if total_length <= 0:
+        return None
+
+    left_x = float(line_xs[0] - total_length * prior[0])
+    right_x = float(line_xs[-1] + total_length * prior[-1])
+    left_x = float(np.clip(left_x, 0.0, max(0.0, image_width - 1.0)))
+    right_x = float(np.clip(right_x, 0.0, max(0.0, image_width - 1.0)))
+    if not left_x < line_xs[0] < line_xs[-1] < right_x:
+        return None
+    return RodEndpoints(left_x=left_x, right_x=right_x, source="segment_prior")
+
+
 def detect_segments(gray: np.ndarray, image_path: str, cfg: DetectionConfig | None = None) -> DetectionResult:
     cfg = cfg or DetectionConfig()
     roi = estimate_rod_roi(gray, cfg)
@@ -182,6 +213,7 @@ def detect_segments(gray: np.ndarray, image_path: str, cfg: DetectionConfig | No
         DetectedLine(x=x_value, confidence=conf, response=conf)
         for x_value, conf in zip(selected_x, confidences)
     ]
+    endpoints = _estimate_segment_prior_endpoints(lines, gray.shape[1], cfg)
     overall = float(min(confidences)) if confidences else 0.0
     if len(lines) != cfg.expected_lines:
         status = "failed"
@@ -202,4 +234,5 @@ def detect_segments(gray: np.ndarray, image_path: str, cfg: DetectionConfig | No
         response_y=response_y,
         candidate_x=candidate_x,
         alignment=alignment,
+        endpoints=endpoints,
     )

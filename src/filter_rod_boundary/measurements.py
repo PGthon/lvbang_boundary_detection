@@ -6,6 +6,8 @@ from filter_rod_boundary.models import DetectionResult
 def rod_endpoint_xs(result: DetectionResult) -> tuple[float, float]:
     if result.alignment.used:
         return result.alignment.left_x, result.alignment.right_x
+    if result.endpoints is not None:
+        return result.endpoints.left_x, result.endpoints.right_x
     return float(result.roi.x0), float(result.roi.x1)
 
 

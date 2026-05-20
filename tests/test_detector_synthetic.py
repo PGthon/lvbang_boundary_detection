@@ -12,6 +12,7 @@ from filter_rod_boundary.detector import (
     estimate_rod_roi,
 )
 from filter_rod_boundary.models import DetectionConfig, RodRoi
+from filter_rod_boundary.measurements import rod_endpoint_xs
 from filter_rod_boundary.visualize import make_overlay, save_response_debug
 
 
@@ -34,6 +35,21 @@ def make_synthetic_image(
 def make_tilted_synthetic_image(angle_deg: float = 5.0) -> np.ndarray:
     image = make_synthetic_image(width=460, height=220, lines=(110, 170, 310, 370))
     return ndimage.rotate(image, angle_deg, reshape=False, order=1, mode="constant", cval=0).astype(np.uint8)
+
+
+def make_clamp_distractor_image() -> np.ndarray:
+    image = np.zeros((520, 2100), dtype=np.uint8)
+    rod_left = 280
+    rod_right = 1820
+    y0, y1 = 250, 315
+    image[y0:y1, rod_left:rod_right] = 140
+    ramp = np.linspace(0, 35, rod_right - rod_left, dtype=np.uint8)
+    image[y0:y1, rod_left:rod_right] = np.clip(image[y0:y1, rod_left:rod_right] + ramp[None, :], 0, 255)
+    image[230:335, 135:285] = 175
+    image[245:325, 170:315] = 120
+    for x in (570, 753, 1345, 1532):
+        image[y0:y1, x - 2 : x + 3] = 230
+    return image
 
 
 def test_estimate_rod_roi_finds_horizontal_body() -> None:
@@ -64,6 +80,19 @@ def test_detect_segments_finds_four_internal_lines() -> None:
     assert xs == sorted(xs)
     np.testing.assert_allclose(xs, [80, 130, 250, 300], atol=3)
     assert min(line.confidence for line in result.lines) > 0.5
+
+
+def test_detect_segments_estimates_endpoints_from_segment_prior_when_roi_includes_left_clamp() -> None:
+    cfg = DetectionConfig(min_peak_distance=80, end_margin_ratio=0.04)
+    image = make_clamp_distractor_image()
+
+    result = detect_segments(image, "clamp.bmp", cfg)
+    left_x, right_x = rod_endpoint_xs(result)
+
+    assert result.status == "ok"
+    assert result.roi.x0 < 220
+    assert abs(left_x - 280) < 30
+    assert abs(right_x - 1820) < 30
 
 
 def test_detect_segments_records_alignment_for_tilted_rod() -> None:
@@ -193,8 +222,9 @@ def test_make_overlay_draws_endpoint_markers_and_five_segment_distances() -> Non
 
     overlay = make_overlay(image, result)
 
-    left_end_x = result.roi.x0
-    right_end_x = result.roi.x1
+    left_end_x_f, right_end_x_f = rod_endpoint_xs(result)
+    left_end_x = int(round(left_end_x_f))
+    right_end_x = int(round(right_end_x_f))
     first_line_x = int(round(result.lines[0].x))
     last_line_x = int(round(result.lines[-1].x))
     first_segment_x = (left_end_x + first_line_x) // 2
