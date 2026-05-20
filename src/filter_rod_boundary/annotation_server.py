@@ -14,6 +14,8 @@ from urllib.parse import urlparse
 ANNOTATION_FIELDNAMES = [
     "image_path",
     "status",
+    "gt_left_end_x",
+    "gt_left_end_y",
     "gt_l1_mid_x",
     "gt_l1_mid_y",
     "gt_l2_mid_x",
@@ -22,8 +24,19 @@ ANNOTATION_FIELDNAMES = [
     "gt_l3_mid_y",
     "gt_l4_mid_x",
     "gt_l4_mid_y",
+    "gt_right_end_x",
+    "gt_right_end_y",
     "notes",
     "updated_at",
+]
+
+POINT_FIELDS = [
+    ("gt_left_end_x", "gt_left_end_y"),
+    ("gt_l1_mid_x", "gt_l1_mid_y"),
+    ("gt_l2_mid_x", "gt_l2_mid_y"),
+    ("gt_l3_mid_x", "gt_l3_mid_y"),
+    ("gt_l4_mid_x", "gt_l4_mid_y"),
+    ("gt_right_end_x", "gt_right_end_y"),
 ]
 
 
@@ -67,6 +80,14 @@ def load_image_records(results_csv: str | Path, focus_csv: str | Path | None = N
             if x is not None:
                 predictions.append({"x": x, "confidence": confidence})
 
+        endpoint_predictions = []
+        left_x = _int_or_none(row.get("rod_left_x"))
+        right_x = _int_or_none(row.get("rod_right_x"))
+        if left_x is not None:
+            endpoint_predictions.append({"x": left_x, "kind": "left_end"})
+        if right_x is not None:
+            endpoint_predictions.append({"x": right_x, "kind": "right_end"})
+
         records.append(
             {
                 "id": idx,
@@ -79,6 +100,7 @@ def load_image_records(results_csv: str | Path, focus_csv: str | Path | None = N
                     "x1": _int_or_none(row.get("roi_x1")),
                     "y1": _int_or_none(row.get("roi_y1")),
                 },
+                "endpoint_predictions": endpoint_predictions,
                 "predictions": predictions,
             }
         )
@@ -105,17 +127,17 @@ class AnnotationStore:
         self._write_rows([])
 
     def upsert(self, image_path: str, status: str, points: list[dict[str, Any]], notes: str = "") -> None:
-        if len(points) != 4:
-            raise ValueError("annotation must contain exactly 4 midpoint points")
+        if len(points) != len(POINT_FIELDS):
+            raise ValueError("annotation must contain exactly 6 rod points")
 
         row = {field: "" for field in ANNOTATION_FIELDNAMES}
         row["image_path"] = image_path
         row["status"] = status
         row["notes"] = notes
         row["updated_at"] = datetime.now().isoformat(timespec="seconds")
-        for idx, point in enumerate(points, start=1):
-            row[f"gt_l{idx}_mid_x"] = f"{float(point['x']):.2f}"
-            row[f"gt_l{idx}_mid_y"] = f"{float(point['y']):.2f}"
+        for point, (x_field, y_field) in zip(points, POINT_FIELDS):
+            row[x_field] = f"{float(point['x']):.2f}"
+            row[y_field] = f"{float(point['y']):.2f}"
 
         rows = self.load_rows()
         replaced = False
@@ -196,7 +218,7 @@ def make_handler(app: AnnotatorApp) -> type[BaseHTTPRequestHandler]:
                         HTTPStatus.OK,
                         app.store.path.read_bytes(),
                         "text/csv; charset=utf-8",
-                        {"Content-Disposition": 'attachment; filename="segment_midpoints.csv"'},
+                        {"Content-Disposition": 'attachment; filename="rod_six_points.csv"'},
                     )
                 elif parsed.path.startswith("/image/"):
                     image_id = int(parsed.path.rsplit("/", 1)[-1])
@@ -385,7 +407,7 @@ HTML_PAGE = r"""<!doctype html>
     }
     .point-row {
       display: grid;
-      grid-template-columns: 38px 1fr;
+      grid-template-columns: 54px 1fr;
       gap: 8px;
     }
     .empty { color: var(--muted); }
@@ -432,6 +454,9 @@ HTML_PAGE = r"""<!doctype html>
       flex: 0 0 auto;
     }
     .hint {
+      display: none;
+    }
+    .guide {
       color: var(--muted);
       font-size: 13px;
       line-height: 1.45;
@@ -467,6 +492,7 @@ HTML_PAGE = r"""<!doctype html>
           <span id="saveStatus" class="pill pending">未保存</span>
         </div>
         <div id="path" class="path"></div>
+        <div class="guide">Click 6 points in order: Left, L1, L2, L3, L4, Right. The page auto-saves after point 6.</div>
         <div class="hint">从左到右点 4 个分段边界的竖直中点。第 4 个点后会自动保存；需要改就点“重标本图”。</div>
       </div>
       <div id="points" class="points"></div>
@@ -485,6 +511,15 @@ HTML_PAGE = r"""<!doctype html>
     let index = 0;
     let points = [];
     let savedPathSet = new Set();
+    const annotationFields = [
+      {label: "Left", x: "gt_left_end_x", y: "gt_left_end_y"},
+      {label: "L1", x: "gt_l1_mid_x", y: "gt_l1_mid_y"},
+      {label: "L2", x: "gt_l2_mid_x", y: "gt_l2_mid_y"},
+      {label: "L3", x: "gt_l3_mid_x", y: "gt_l3_mid_y"},
+      {label: "L4", x: "gt_l4_mid_x", y: "gt_l4_mid_y"},
+      {label: "Right", x: "gt_right_end_x", y: "gt_right_end_y"},
+    ];
+    const requiredPointCount = annotationFields.length;
 
     const els = {
       counter: document.getElementById("counter"),
@@ -505,23 +540,27 @@ HTML_PAGE = r"""<!doctype html>
     async function loadRecords() {
       const res = await fetch("/api/images");
       records = await res.json();
-      savedPathSet = new Set(records.filter(r => r.annotation).map(r => r.image_path));
+      savedPathSet = new Set(records.filter(r => isCompleteAnnotation(r.annotation)).map(r => r.image_path));
       index = firstUnlabeledIndex();
       renderList();
       loadCurrent();
     }
 
     function firstUnlabeledIndex() {
-      const idx = records.findIndex(r => !r.annotation);
+      const idx = records.findIndex(r => !isCompleteAnnotation(r.annotation));
       return idx === -1 ? 0 : idx;
+    }
+
+    function isCompleteAnnotation(annotation) {
+      return annotationToPoints(annotation).length === requiredPointCount;
     }
 
     function annotationToPoints(annotation) {
       if (!annotation) return [];
       const output = [];
-      for (let i = 1; i <= 4; i++) {
-        const x = Number(annotation[`gt_l${i}_mid_x`]);
-        const y = Number(annotation[`gt_l${i}_mid_y`]);
+      for (const field of annotationFields) {
+        const x = Number(annotation[field.x]);
+        const y = Number(annotation[field.y]);
         if (!Number.isFinite(x) || !Number.isFinite(y)) return [];
         output.push({x, y});
       }
@@ -567,6 +606,15 @@ HTML_PAGE = r"""<!doctype html>
       const y0 = roi.y0 ?? 0;
       const y1 = roi.y1 ?? canvas.height;
       ctx.save();
+      ctx.strokeStyle = "rgba(255, 128, 0, 0.95)";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([]);
+      for (const pred of record.endpoint_predictions || []) {
+        ctx.beginPath();
+        ctx.moveTo(pred.x, y0);
+        ctx.lineTo(pred.x, y1);
+        ctx.stroke();
+      }
       ctx.strokeStyle = "rgba(255, 169, 38, 0.9)";
       ctx.lineWidth = 2;
       ctx.setLineDash([5, 5]);
@@ -611,16 +659,25 @@ HTML_PAGE = r"""<!doctype html>
       els.path.textContent = record.image_path;
       const saved = savedPathSet.has(record.image_path);
       els.saveStatus.textContent = saved ? "已保存" : "未保存";
+      els.saveStatus.textContent = saved ? "Saved" : "Pending";
       els.saveStatus.className = saved ? "pill saved" : "pill pending";
       els.prev.disabled = index <= 0;
       els.next.disabled = index >= records.length - 1;
       els.undo.disabled = points.length === 0;
-      els.save.disabled = points.length !== 4;
+      els.save.disabled = points.length !== requiredPointCount;
       renderPoints();
     }
 
     function renderPoints() {
       const rows = [];
+      for (let i = 0; i < requiredPointCount; i++) {
+        const field = annotationFields[i];
+        const p = points[i];
+        const value = p ? `x=${p.x.toFixed(2)}, y=${p.y.toFixed(2)}` : `<span class="empty">Waiting</span>`;
+        rows.push(`<div class="point-row"><strong>${field.label}</strong><div>${value}</div></div>`);
+      }
+      els.points.innerHTML = rows.join("");
+      return;
       for (let i = 0; i < 4; i++) {
         const p = points[i];
         const value = p ? `x=${p.x.toFixed(2)}, y=${p.y.toFixed(2)}` : `<span class="empty">等待点击</span>`;
@@ -653,17 +710,17 @@ HTML_PAGE = r"""<!doctype html>
     }
 
     canvas.addEventListener("click", async (event) => {
-      if (points.length >= 4) return;
+      if (points.length >= requiredPointCount) return;
       points.push(canvasPointFromEvent(event));
       draw();
       updatePanel();
-      if (points.length === 4) {
+      if (points.length === requiredPointCount) {
         await saveAnnotation(true);
       }
     });
 
     async function saveAnnotation(autoAdvance) {
-      if (points.length !== 4) return;
+      if (points.length !== requiredPointCount) return;
       const record = records[index];
       const res = await fetch("/api/annotation", {
         method: "POST",
@@ -712,9 +769,9 @@ HTML_PAGE = r"""<!doctype html>
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Run a local filter rod midpoint annotation web tool")
+    parser = argparse.ArgumentParser(description="Run a local filter rod six-point annotation web tool")
     parser.add_argument("--results", default="outputs/results.csv", help="Detection CSV to annotate")
-    parser.add_argument("--annotations", default="annotations/segment_midpoints.csv", help="Annotation CSV output")
+    parser.add_argument("--annotations", default="annotations/rod_six_points.csv", help="Annotation CSV output")
     parser.add_argument("--focus", default=None, help="Optional CSV with image_path rows to annotate first/only")
     parser.add_argument("--root", default=".", help="Workspace root used to resolve relative image paths")
     parser.add_argument("--host", default="127.0.0.1")
