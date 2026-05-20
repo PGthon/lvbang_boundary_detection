@@ -202,6 +202,150 @@ def _estimate_segment_prior_endpoints(
     return RodEndpoints(left_x=left_x, right_x=right_x, source="segment_prior")
 
 
+def _fit_rod_edge_lines(
+    gray: np.ndarray,
+    roi: RodRoi,
+    line_xs: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray] | None:
+    image = gray.astype(np.float32)
+    gradient_y = np.gradient(ndimage.gaussian_filter(image, sigma=(1.4, 1.0)), axis=0)
+    y_min = max(0, roi.y0 - 35)
+    y_max = min(gray.shape[0], roi.y1 + 35)
+    if y_max - y_min < 20:
+        return None
+
+    x_start = max(0, int(round(line_xs[0] + 20)))
+    x_end = min(gray.shape[1] - 1, int(round(line_xs[-1] - 20)))
+    if x_end <= x_start:
+        return None
+
+    top_points: list[tuple[int, int]] = []
+    bottom_points: list[tuple[int, int]] = []
+    for x in range(x_start, x_end, 8):
+        column = gradient_y[y_min:y_max, x]
+        if column.size < 20:
+            continue
+
+        top_idx = int(np.argmax(column))
+        bottom_search_start = top_idx + 20
+        if bottom_search_start >= column.size:
+            continue
+        bottom_idx = bottom_search_start + int(np.argmin(column[bottom_search_start:]))
+        top_y = y_min + top_idx
+        bottom_y = y_min + bottom_idx
+        separation = bottom_y - top_y
+        if 35 <= separation <= 120 and column[top_idx] > 3.0 and -column[bottom_idx] > 3.0:
+            top_points.append((x, top_y))
+            bottom_points.append((x, bottom_y))
+
+    if len(top_points) < 8:
+        return None
+
+    top_x = np.asarray([point[0] for point in top_points], dtype=np.float64)
+    top_y = np.asarray([point[1] for point in top_points], dtype=np.float64)
+    bottom_x = np.asarray([point[0] for point in bottom_points], dtype=np.float64)
+    bottom_y = np.asarray([point[1] for point in bottom_points], dtype=np.float64)
+    return np.polyfit(top_x, top_y, 1), np.polyfit(bottom_x, bottom_y, 1)
+
+
+def _edge_score_along_rod(
+    gray: np.ndarray,
+    top_line: np.ndarray,
+    bottom_line: np.ndarray,
+    x_start: int,
+    x_end: int,
+) -> np.ndarray:
+    image = gray.astype(np.float32)
+    gradient_y = np.gradient(ndimage.gaussian_filter(image, sigma=(1.2, 1.0)), axis=0)
+    height, width = gray.shape
+    score = np.zeros(width, dtype=np.float32)
+    x_start = max(0, x_start)
+    x_end = min(width, x_end)
+
+    for x in range(x_start, x_end):
+        top_y = int(round(top_line[0] * x + top_line[1]))
+        bottom_y = int(round(bottom_line[0] * x + bottom_line[1]))
+        if top_y < 4 or bottom_y >= height - 4 or bottom_y <= top_y + 20:
+            continue
+
+        top_response = max(0.0, float(np.max(gradient_y[top_y - 4 : top_y + 5, x])))
+        bottom_response = max(0.0, float(np.max(-gradient_y[bottom_y - 4 : bottom_y + 5, x])))
+        inside = image[top_y + 5 : bottom_y - 5, x]
+        outside = np.concatenate(
+            [
+                image[max(0, top_y - 25) : top_y - 5, x],
+                image[bottom_y + 5 : min(height, bottom_y + 25), x],
+            ]
+        )
+        contrast = 0.0
+        if inside.size and outside.size:
+            contrast = max(0.0, float(inside.mean()) - float(outside.mean()))
+        score[x] = top_response + bottom_response + 0.04 * contrast
+
+    return ndimage.uniform_filter1d(score, size=11, mode="nearest").astype(np.float32)
+
+
+def _first_sustained_edge_run(
+    score: np.ndarray,
+    line_x: float,
+    side: str,
+    threshold: float,
+    cfg: DetectionConfig,
+) -> int | None:
+    run = max(12, int(cfg.endpoint_edge_run_px))
+    search = max(run + 40, int(cfg.endpoint_edge_search_px))
+    width = score.size
+
+    if side == "left":
+        start = max(0, int(round(line_x)) - search)
+        end = max(0, int(round(line_x)) - 15)
+        for x in range(start, end):
+            local = score[x : min(width, x + run)]
+            bridge = score[x : int(round(line_x))]
+            if local.size >= run // 2 and bridge.size:
+                if float(np.mean(local > threshold)) > 0.50 and float(np.mean(bridge > threshold)) > 0.40:
+                    return x
+    else:
+        start = min(width - 1, int(round(line_x)) + 15)
+        end = min(width - 1, int(round(line_x)) + search)
+        for x in range(end, start, -1):
+            local = score[max(0, x - run) : x]
+            bridge = score[int(round(line_x)) : x]
+            if local.size >= run // 2 and bridge.size:
+                if float(np.mean(local > threshold)) > 0.50 and float(np.mean(bridge > threshold)) > 0.40:
+                    return x
+    return None
+
+
+def _estimate_image_edge_endpoints(
+    gray: np.ndarray,
+    roi: RodRoi,
+    lines: list[DetectedLine],
+    cfg: DetectionConfig,
+) -> RodEndpoints | None:
+    if not cfg.enable_image_edge_endpoints or len(lines) != cfg.expected_lines:
+        return None
+
+    line_xs = np.asarray(sorted(float(line.x) for line in lines), dtype=np.float64)
+    edge_lines = _fit_rod_edge_lines(gray, roi, line_xs)
+    if edge_lines is None:
+        return None
+
+    x_start = int(round(line_xs[0])) - cfg.endpoint_edge_search_px
+    x_end = int(round(line_xs[-1])) + cfg.endpoint_edge_search_px
+    score = _edge_score_along_rod(gray, edge_lines[0], edge_lines[1], x_start, x_end)
+    body_score = float(np.percentile(score[int(line_xs[1]) : int(line_xs[2])], 30))
+    threshold = max(2.5, body_score * 0.45)
+
+    left_x = _first_sustained_edge_run(score, line_xs[0], "left", threshold, cfg)
+    right_x = _first_sustained_edge_run(score, line_xs[-1], "right", threshold, cfg)
+    if left_x is None or right_x is None:
+        return None
+    if not left_x < line_xs[0] < line_xs[-1] < right_x:
+        return None
+    return RodEndpoints(left_x=float(left_x), right_x=float(right_x), source="image_edge")
+
+
 def detect_segments(gray: np.ndarray, image_path: str, cfg: DetectionConfig | None = None) -> DetectionResult:
     cfg = cfg or DetectionConfig()
     roi = estimate_rod_roi(gray, cfg)
@@ -213,7 +357,9 @@ def detect_segments(gray: np.ndarray, image_path: str, cfg: DetectionConfig | No
         DetectedLine(x=x_value, confidence=conf, response=conf)
         for x_value, conf in zip(selected_x, confidences)
     ]
-    endpoints = _estimate_segment_prior_endpoints(lines, gray.shape[1], cfg)
+    endpoints = _estimate_image_edge_endpoints(gray, roi, lines, cfg)
+    if endpoints is None:
+        endpoints = _estimate_segment_prior_endpoints(lines, gray.shape[1], cfg)
     overall = float(min(confidences)) if confidences else 0.0
     if len(lines) != cfg.expected_lines:
         status = "failed"

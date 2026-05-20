@@ -22,8 +22,11 @@ class DetectionConfig:
     min_low_confidence: float = 0.25
     enable_alignment: bool = False
     min_alignment_angle_deg: float = 0.5
-    enable_segment_prior_endpoints: bool = True
+    enable_image_edge_endpoints: bool = True
+    enable_segment_prior_endpoints: bool = False
     segment_length_prior: tuple[float, ...] = (0.188, 0.119, 0.384, 0.122, 0.187)
+    endpoint_edge_search_px: int = 520
+    endpoint_edge_run_px: int = 28
 
 
 @dataclass(frozen=True)

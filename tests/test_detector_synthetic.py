@@ -82,7 +82,7 @@ def test_detect_segments_finds_four_internal_lines() -> None:
     assert min(line.confidence for line in result.lines) > 0.5
 
 
-def test_detect_segments_estimates_endpoints_from_segment_prior_when_roi_includes_left_clamp() -> None:
+def test_detect_segments_estimates_endpoints_from_image_edges_when_roi_includes_left_clamp() -> None:
     cfg = DetectionConfig(min_peak_distance=80, end_margin_ratio=0.04)
     image = make_clamp_distractor_image()
 
@@ -91,6 +91,8 @@ def test_detect_segments_estimates_endpoints_from_segment_prior_when_roi_include
 
     assert result.status == "ok"
     assert result.roi.x0 < 220
+    assert result.endpoints is not None
+    assert result.endpoints.source == "image_edge"
     assert abs(left_x - 280) < 30
     assert abs(right_x - 1820) < 30
 
