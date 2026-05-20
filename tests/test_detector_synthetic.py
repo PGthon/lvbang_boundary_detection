@@ -52,6 +52,21 @@ def make_clamp_distractor_image() -> np.ndarray:
     return image
 
 
+def make_bright_right_distractor_image() -> np.ndarray:
+    image = np.zeros((520, 2100), dtype=np.uint8)
+    rod_left = 280
+    rod_right = 1820
+    y0, y1 = 250, 315
+    image[y0:y1, rod_left:rod_right] = 140
+    ramp = np.linspace(0, 35, rod_right - rod_left, dtype=np.uint8)
+    image[y0:y1, rod_left:rod_right] = np.clip(image[y0:y1, rod_left:rod_right] + ramp[None, :], 0, 255)
+    image[y0:y1, rod_right:1888] = 225
+    image[242:323, 1835:1888] = 235
+    for x in (570, 753, 1345, 1532):
+        image[y0:y1, x - 2 : x + 3] = 230
+    return image
+
+
 def test_estimate_rod_roi_finds_horizontal_body() -> None:
     cfg = DetectionConfig(end_margin_ratio=0.05)
     image = make_synthetic_image()
@@ -95,6 +110,19 @@ def test_detect_segments_estimates_endpoints_from_image_edges_when_roi_includes_
     assert result.endpoints.source == "image_edge"
     assert abs(left_x - 280) < 30
     assert abs(right_x - 1820) < 30
+
+
+def test_detect_segments_uses_rod_end_face_before_bright_right_distractor() -> None:
+    cfg = DetectionConfig(min_peak_distance=80, end_margin_ratio=0.04)
+    image = make_bright_right_distractor_image()
+
+    result = detect_segments(image, "bright_right_distractor.bmp", cfg)
+    _, right_x = rod_endpoint_xs(result)
+
+    assert result.status == "ok"
+    assert result.endpoints is not None
+    assert result.endpoints.source == "image_edge"
+    assert abs(right_x - 1820) < 20
 
 
 def test_detect_segments_records_alignment_for_tilted_rod() -> None:

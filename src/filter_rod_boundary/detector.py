@@ -285,6 +285,109 @@ def _edge_score_along_rod(
     return ndimage.uniform_filter1d(score, size=11, mode="nearest").astype(np.float32)
 
 
+def _rod_interior_y_bounds(
+    top_line: np.ndarray,
+    bottom_line: np.ndarray,
+    x: int,
+    image_height: int,
+) -> tuple[int, int] | None:
+    top_y = int(round(top_line[0] * x + top_line[1]))
+    bottom_y = int(round(bottom_line[0] * x + bottom_line[1]))
+    if bottom_y <= top_y + 20:
+        return None
+
+    pad = max(6, int((bottom_y - top_y) * 0.18))
+    y0 = max(0, top_y + pad)
+    y1 = min(image_height, bottom_y - pad)
+    if y1 <= y0 + 5:
+        return None
+    return y0, y1
+
+
+def _end_face_score_along_rod(
+    gray: np.ndarray,
+    top_line: np.ndarray,
+    bottom_line: np.ndarray,
+    x_start: int,
+    x_end: int,
+) -> np.ndarray:
+    image = gray.astype(np.float32)
+    horizontal_gradient = np.gradient(ndimage.gaussian_filter(image, sigma=(1.0, 1.2)), axis=1)
+    height, width = gray.shape
+    score = np.zeros(width, dtype=np.float32)
+    x_start = max(0, x_start)
+    x_end = min(width, x_end)
+
+    for x in range(x_start, x_end):
+        bounds = _rod_interior_y_bounds(top_line, bottom_line, x, height)
+        if bounds is None:
+            continue
+        y0, y1 = bounds
+        score[x] = float(np.mean(np.abs(horizontal_gradient[y0:y1, x])))
+
+    return ndimage.uniform_filter1d(score, size=7, mode="nearest").astype(np.float32)
+
+
+def _first_end_face_peak(
+    score: np.ndarray,
+    line_x: float,
+    side: str,
+    cfg: DetectionConfig,
+) -> int | None:
+    search = max(80, int(cfg.endpoint_edge_search_px))
+    width = score.size
+    line_idx = int(round(line_x))
+    min_gap = 35
+
+    if side == "left":
+        start = max(0, line_idx - search)
+        end = max(0, line_idx - min_gap)
+        region = score[start:end]
+    else:
+        start = min(width - 1, line_idx + min_gap)
+        end = min(width - 1, line_idx + search)
+        region = score[start:end]
+    if region.size < 10:
+        return None
+
+    median = float(np.median(region))
+    mad = float(np.median(np.abs(region - median)))
+    threshold = max(4.0, median + max(1.2, 4.0 * mad))
+    distance = max(8, min(24, int(cfg.endpoint_edge_run_px // 2)))
+    prominence = max(0.8, 2.0 * mad)
+    peaks, _ = find_peaks(region, height=threshold, distance=distance, prominence=prominence)
+    if len(peaks) == 0:
+        peaks, _ = find_peaks(region, height=float(np.percentile(region, 85)), distance=distance)
+    if len(peaks) == 0:
+        return None
+
+    peak_idx = int(peaks[-1] if side == "left" else peaks[0])
+    return int(start + peak_idx)
+
+
+def _choose_endpoint_candidate(
+    edge_x: int | None,
+    face_x: int | None,
+    side: str,
+    cfg: DetectionConfig,
+) -> int | None:
+    if face_x is None:
+        return edge_x
+    if edge_x is None:
+        return face_x
+
+    if side == "left":
+        max_late_face_px = max(35, int(round(cfg.endpoint_edge_run_px * 1.25)))
+        max_early_face_px = max(20, int(round(cfg.endpoint_edge_run_px * 0.75)))
+        if face_x < edge_x - max_early_face_px or face_x > edge_x + max_late_face_px:
+            return edge_x
+        return face_x
+
+    if face_x <= edge_x:
+        return face_x
+    return edge_x
+
+
 def _first_sustained_edge_run(
     score: np.ndarray,
     line_x: float,
@@ -334,11 +437,16 @@ def _estimate_image_edge_endpoints(
     x_start = int(round(line_xs[0])) - cfg.endpoint_edge_search_px
     x_end = int(round(line_xs[-1])) + cfg.endpoint_edge_search_px
     score = _edge_score_along_rod(gray, edge_lines[0], edge_lines[1], x_start, x_end)
+    end_face_score = _end_face_score_along_rod(gray, edge_lines[0], edge_lines[1], x_start, x_end)
     body_score = float(np.percentile(score[int(line_xs[1]) : int(line_xs[2])], 30))
     threshold = max(2.5, body_score * 0.45)
 
-    left_x = _first_sustained_edge_run(score, line_xs[0], "left", threshold, cfg)
-    right_x = _first_sustained_edge_run(score, line_xs[-1], "right", threshold, cfg)
+    edge_left_x = _first_sustained_edge_run(score, line_xs[0], "left", threshold, cfg)
+    edge_right_x = _first_sustained_edge_run(score, line_xs[-1], "right", threshold, cfg)
+    face_left_x = _first_end_face_peak(end_face_score, line_xs[0], "left", cfg)
+    face_right_x = _first_end_face_peak(end_face_score, line_xs[-1], "right", cfg)
+    left_x = _choose_endpoint_candidate(edge_left_x, face_left_x, "left", cfg)
+    right_x = _choose_endpoint_candidate(edge_right_x, face_right_x, "right", cfg)
     if left_x is None or right_x is None:
         return None
     if not left_x < line_xs[0] < line_xs[-1] < right_x:
