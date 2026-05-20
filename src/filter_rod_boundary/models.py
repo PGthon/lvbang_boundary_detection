@@ -12,6 +12,8 @@ class DetectionConfig:
     min_peak_distance: int = 80
     row_smooth: int = 31
     response_smooth: int = 7
+    response_band_half_height: int = 0
+    derivative_weight: float = 0.25
     background_window: int = 81
     spacing_prior: tuple[float, ...] = (0.12, 0.39, 0.12)
     spacing_prior_tolerance: float = 0.05
@@ -38,7 +40,7 @@ class RodRoi:
 
 @dataclass(frozen=True)
 class DetectedLine:
-    x: int
+    x: float
     confidence: float
     response: float
 

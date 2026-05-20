@@ -3,8 +3,14 @@ from pathlib import Path
 import numpy as np
 
 from filter_rod_boundary.bmp_io import read_gray_bmp
-from filter_rod_boundary.detector import _select_peaks, detect_segments, estimate_rod_roi
-from filter_rod_boundary.models import DetectionConfig
+from filter_rod_boundary.detector import (
+    _parabolic_peak_x,
+    _select_peaks,
+    compute_line_response,
+    detect_segments,
+    estimate_rod_roi,
+)
+from filter_rod_boundary.models import DetectionConfig, RodRoi
 from filter_rod_boundary.visualize import make_overlay, save_response_debug
 
 
@@ -78,6 +84,42 @@ def test_peak_selection_rejects_strong_left_false_peak_when_spacing_is_wrong() -
     assert selected_x == [572, 748, 1343, 1532]
 
 
+def test_parabolic_peak_x_refines_subpixel_peak_position() -> None:
+    x = np.arange(20, 25, dtype=np.float32)
+    values = 1.0 - 0.5 * (x - 22.25) ** 2
+
+    refined = _parabolic_peak_x(x, values, 2)
+
+    assert abs(refined - 22.25) < 1e-6
+
+
+def test_midpoint_band_response_ignores_top_and_bottom_distractors() -> None:
+    image = np.zeros((180, 420), dtype=np.uint8)
+    image[62:100, 30:390] = 120
+    for x in (90, 150, 280, 340):
+        image[76:86, x - 1 : x + 2] = 210
+    image[62:74, 55:62] = 255
+    image[88:100, 360:367] = 255
+    roi = RodRoi(30, 62, 390, 100)
+
+    full_x, full_response = compute_line_response(
+        image,
+        roi,
+        DetectionConfig(response_band_half_height=0, end_margin_ratio=0.04),
+    )
+    mid_x, mid_response = compute_line_response(
+        image,
+        roi,
+        DetectionConfig(response_band_half_height=8, end_margin_ratio=0.04),
+    )
+
+    full_peak_x = int(full_x[int(np.argmax(full_response))])
+    mid_peak_x = int(mid_x[int(np.argmax(mid_response))])
+
+    assert full_peak_x in range(55, 63) or full_peak_x in range(360, 368)
+    assert any(abs(mid_peak_x - expected) <= 3 for expected in (90, 150, 280, 340))
+
+
 def test_make_overlay_draws_detected_lines() -> None:
     cfg = DetectionConfig(min_peak_distance=30, end_margin_ratio=0.05)
     image = make_synthetic_image()
@@ -87,8 +129,9 @@ def test_make_overlay_draws_detected_lines() -> None:
 
     assert overlay.shape == (image.shape[0], image.shape[1], 3)
     for line in result.lines:
-        assert overlay[result.roi.y0 + 2, line.x, 0] == 255
-        assert overlay[result.roi.y0 + 2, line.x, 1] < 80
+        x = int(round(line.x))
+        assert overlay[result.roi.y0 + 2, x, 0] == 255
+        assert overlay[result.roi.y0 + 2, x, 1] < 80
 
 
 def test_save_response_debug_writes_bmp(tmp_path: Path) -> None:

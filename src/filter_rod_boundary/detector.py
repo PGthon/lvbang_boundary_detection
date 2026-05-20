@@ -57,13 +57,34 @@ def estimate_rod_roi(gray: np.ndarray, cfg: DetectionConfig) -> RodRoi:
     return RodRoi(int(x0), int(y0), int(x1), int(y1))
 
 
+def _normalize(values: np.ndarray) -> np.ndarray:
+    values = np.asarray(values, dtype=np.float32)
+    value_min = float(values.min()) if values.size else 0.0
+    value_max = float(values.max()) if values.size else 0.0
+    if value_max <= value_min:
+        return np.zeros_like(values, dtype=np.float32)
+    return ((values - value_min) / (value_max - value_min)).astype(np.float32)
+
+
+def _response_band(gray: np.ndarray, roi: RodRoi, cfg: DetectionConfig) -> np.ndarray:
+    if cfg.response_band_half_height <= 0:
+        return gray[roi.y0 : roi.y1, roi.x0 : roi.x1]
+
+    center_y = (roi.y0 + roi.y1) // 2
+    y0 = max(roi.y0, center_y - cfg.response_band_half_height)
+    y1 = min(roi.y1, center_y + cfg.response_band_half_height + 1)
+    if y1 <= y0:
+        return gray[roi.y0 : roi.y1, roi.x0 : roi.x1]
+    return gray[y0:y1, roi.x0 : roi.x1]
+
+
 def compute_line_response(gray: np.ndarray, roi: RodRoi, cfg: DetectionConfig) -> tuple[np.ndarray, np.ndarray]:
-    roi_img = gray[roi.y0 : roi.y1, roi.x0 : roi.x1].astype(np.float32)
+    roi_img = _response_band(gray, roi, cfg).astype(np.float32)
     col_mean = roi_img.mean(axis=0)
     smooth_bg = ndimage.uniform_filter1d(col_mean, size=_odd_at_least(cfg.background_window), mode="nearest")
     bright_line = np.maximum(0.0, col_mean - smooth_bg)
-    grad = np.abs(np.gradient(col_mean))
-    response = bright_line + 0.25 * grad
+    derivative_peak = np.abs(np.gradient(col_mean))
+    response = bright_line + cfg.derivative_weight * derivative_peak
     response = ndimage.uniform_filter1d(response, size=_odd_at_least(cfg.response_smooth), mode="nearest")
     if float(response.max()) > float(response.min()):
         response = (response - response.min()) / (response.max() - response.min())
@@ -71,7 +92,24 @@ def compute_line_response(gray: np.ndarray, roi: RodRoi, cfg: DetectionConfig) -
     return x, response.astype(np.float32)
 
 
-def _select_peaks(x: np.ndarray, response: np.ndarray, cfg: DetectionConfig) -> tuple[list[int], list[float], list[int]]:
+def _parabolic_peak_x(x: np.ndarray, values: np.ndarray, peak_idx: int) -> float:
+    if peak_idx <= 0 or peak_idx >= len(values) - 1:
+        return float(x[peak_idx])
+
+    left = float(values[peak_idx - 1])
+    center = float(values[peak_idx])
+    right = float(values[peak_idx + 1])
+    denominator = left - 2.0 * center + right
+    if abs(denominator) < 1e-12:
+        return float(x[peak_idx])
+
+    offset = 0.5 * (left - right) / denominator
+    offset = float(np.clip(offset, -1.0, 1.0))
+    step = float(x[peak_idx + 1] - x[peak_idx])
+    return float(x[peak_idx]) + offset * step
+
+
+def _select_peaks(x: np.ndarray, response: np.ndarray, cfg: DetectionConfig) -> tuple[list[float], list[float], list[int]]:
     margin = max(1, int(len(response) * cfg.end_margin_ratio), cfg.min_peak_distance)
     valid = np.zeros_like(response, dtype=bool)
     valid[margin : len(response) - margin] = True
@@ -103,7 +141,7 @@ def _select_peaks(x: np.ndarray, response: np.ndarray, cfg: DetectionConfig) -> 
     chosen.sort()
     confidences = [confidence_by_peak[idx] for idx in chosen]
     candidate_x = [int(x[idx]) for idx in peaks]
-    selected_x = [int(x[idx]) for idx in chosen]
+    selected_x = [_parabolic_peak_x(x, working, idx) for idx in chosen]
     return selected_x, confidences, candidate_x
 
 
