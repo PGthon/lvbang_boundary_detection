@@ -10,6 +10,7 @@ from filter_rod_boundary.models import DetectionResult
 
 DISTANCE_COLOR = np.array([20, 220, 90], dtype=np.uint8)
 ENDPOINT_COLOR = np.array([255, 160, 0], dtype=np.uint8)
+ROI_COLOR = np.array([0, 180, 255], dtype=np.uint8)
 TEXT_SHADOW_COLOR = np.array([0, 70, 25], dtype=np.uint8)
 
 _GLYPHS = {
@@ -102,9 +103,25 @@ def _draw_distance_markers(rgb: np.ndarray, result: DetectionResult) -> None:
         _draw_text(rgb, label_x, label_y, label, DISTANCE_COLOR, scale=2)
 
 
+def _draw_roi_frame(rgb: np.ndarray, result: DetectionResult) -> None:
+    height, width = rgb.shape[:2]
+    x0 = int(np.clip(result.roi.x0, 0, width - 1))
+    x1 = int(np.clip(result.roi.x1, 0, width - 1))
+    y0 = int(np.clip(result.roi.y0, 0, height - 1))
+    y1 = int(np.clip(result.roi.y1, 0, height - 1))
+    if x1 < x0 or y1 < y0:
+        return
+
+    rgb[y0 : min(height, y0 + 2), x0 : min(width, x1 + 1)] = ROI_COLOR
+    rgb[max(0, y1 - 1) : min(height, y1 + 1), x0 : min(width, x1 + 1)] = ROI_COLOR
+    rgb[y0 : min(height, y1 + 1), x0 : min(width, x0 + 2)] = ROI_COLOR
+    rgb[y0 : min(height, y1 + 1), max(0, x1 - 1) : min(width, x1 + 1)] = ROI_COLOR
+
+
 def make_overlay(gray: np.ndarray, result: DetectionResult) -> np.ndarray:
     rgb = _to_rgb(gray)
     y0, y1 = result.roi.y0, result.roi.y1
+    _draw_roi_frame(rgb, result)
 
     for end_x in rod_endpoint_xs(result):
         x = int(round(end_x))
