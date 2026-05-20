@@ -1,0 +1,845 @@
+
+
+===== page 1 =====
+Anmerkung: Innerhalb von neun Monaten nach Bekanntmachung des Hinweises auf die Erteilung des europäischen
+Patents im Europäischen Patentblatt kann jedermann nach Maßgabe der Ausführungsordnung beim Europäischen
+Patentamt gegen dieses Patent Einspruch einlegen. Der Einspruch gilt erst als eingelegt, wenn die Einspruchsgebühr
+entrichtet worden ist. (Art. 99(1) Europäisches Patentübereinkommen).
+Printed by Jouve, 75001 PARIS (FR)
+(19)
+EP 2 606 754 B1
+(Forts. nächste Seite)
+TEPZZ 6Z6754B_T
+(11) EP 2 606 754 B1
+(12) EUROPÄISCHE PATENTSCHRIFT
+(45) Veröffentlichungstag und Bekanntmachung des 
+Hinweises auf die Patenterteilung: 
+03.10.2018 Patentblatt 2018/40
+(21) Anmeldenummer: 12008442.1
+(22) Anmeldetag: 19.12.2012
+(51) Int Cl.:
+G01N 22/04
+(2006.01) A24D 3/02(2006.01)
+A24C 5/34(2006.01) G01B 15/00 (2006.01)
+(54)Verfahren zur Messung der Position von Segmenten mit absorbierenden Substanzen in 
+Multisegmentfilterstäben der tabakverarbeitenden Industrie
+Method for measuring the position of segments with absorbing substances in multi segment filter rods 
+in the tobacco processing industry
+Procédé de mesure de la position de segments avec des substances absorbantes dans des tiges à 
+filtre multi-segment de l’industrie de traitement du tabac
+(84) Benannte Vertragsstaaten: 
+AL AT BE BG CH CY CZ DE DK EE ES FI FR GB 
+GR HR HU IE IS IT LI LT LU LV MC MK MT NL NO 
+PL PT RO RS SE SI SK SM TR
+(30) Priorität:22.12.2011 DE 102011121918
+(43) Veröffentlichungstag der Anmeldung: 
+26.06.2013 Patentblatt 2013/26
+(73) Patentinhaber: TEWS Elektronik GmbH & Co. KG
+22459 Hamburg (DE)
+(72) Erfinder:  
+• Zaage, Stefan
+30655 Hannover (DE)
+•S c h l e m m ,  U d o
+22607 Hamburg (DE)
+• Herrmann, Rainer
+20253 Hamburg (DE)
+• Ceslik, Harald
+22459 Hamburg (DE)
+• Eggers, Jörn
+25451 Quickborn (DE)
+(74) Vertreter: Hauck Patentanwaltspartnerschaft 
+mbB
+Postfach 11 31 53
+20431 Hamburg (DE)
+(56) Entgegenhaltungen:  
+EP-A1- 0 235 023 EP-A1- 0 902 277
+EP-A1- 1 197 746 EP-A2- 2 207 027
+WO-A1-2004/083834 WO-A1-2008/075032
+CN-U- 202 548 071 DE-A1- 2 343 668
+DE-A1- 2 455 271 DE-A1- 10 159 233
+DE-U1- 29 711 571 US-A- 3 357 320
+US-A- 6 075 882 US-A1- 2006 125 468
+US-A1- 2007 091 326  
+• EBBE NYFORS AND PERTTI VAINIKAINEN: 
+"INDUSTRIAL MICROWAVE SENSORS", 
+INDUSTRIAL MICROWAVE SENSORS, XX, XX, 1. 
+Januar 1989 (1989-01-01), XP002334964,
+• "Radio Spectrum", , 1. Januar 2015 (2015-01-01), 
+XP055180254, Gefunden im Internet: 
+URL:http://ptolemy.eecs.berkeley.edu/eecs2 
+0/sidebars/radio/ [gefunden am 2015-03-30]
+• I Bahl: "Lumped elements for RF and microwave 
+circuits", 1. Januar 2003 (2003-01-01), Artech 
+House, Norwood, XP055180272, ISBN: 
+978-1-58-053309-6 Seite 1, * Seite 1, Absatz 1 *
+• DIMITRIOS VENTZAS ET AL: "Peak Searching 
+Algorithms and Applications", SIGNAL AND 
+IMAGE PROCESSING AND APPLICATIONS / 716: 
+ARTIFICIAL INTELLIGENCE AND SOFT 
+COMPUTING, 1. Januar 2011 (2011-01-01), 
+XP055180273, Calgary,AB,Canada DOI: 
+10.2316/P.2011.738-049 ISBN: 978-0-88-986885-4
+• DUMPALA S R ET AL: "An algorithm for the 
+detection of peaks in biological signals", 
+COMPUTER PROGRAMS IN BIOMEDICINE, 
+AMSTERDAM, NL, Bd. 14, Nr. 3, 1. Juni 1982 
+(1982-06-01), Seiten 249-256, XP027498587, ISSN: 
+0010-468X, DOI: 10.1016/0010-468X(82)90030-7 
+[gefunden am 1982-06-01]
+
+
+===== page 2 =====
+2
+EP 2 606 754 B1
+• JARMAN K H ET AL: "A new approach to 
+automated peak detection", CHEMOMETRICS 
+AND INTELLIGENT LABORATORY SYSTEMS, 
+ELSEVIER SCIENCE PUBLISHERS B.V. 
+AMSTERDAM, NL, Bd. 69, Nr. 1-2, 28. November 
+2003 (2003-11-28), Seiten 61-76, XP004469880, 
+ISSN: 0169-7439, DOI: 
+10.1016/S0169-7439(03)00113-8
+• Paul Voglewede: "Parabola Approximation For 
+Peak Determination", Global DSP, 1. Mai 2004 
+(2004-05-01), Seiten 1-3, XP055180274, Gefunden 
+im Internet: 
+URL:http://www.ingelec.uns.edu.ar/pds2803/ 
+Materiales/Articulos/AnalisisFrecuencial/G 
+lobalDSPMay2004.pdf [gefunden am 2015-03-30]
+• Knut Martin Mørken: "CHAPTER 11 Numerical 
+Differentiation and Integration", , 1. Januar 2008 
+(2008-01-01), Seiten 227-269, XP055180277, 
+Gefunden im Internet: 
+URL:http://www.uio.no/studier/emner/matnat 
+/math/MAT-INF1100/h08/kompendiet/diffint.p df 
+[gefunden am 2015-03-30]
+• C H Townes ET AL: "Microwave Spectroscopy", 
+1. Januar 1975 (1975-01-01), Dover Publications, 
+XP055180610, ISBN: 978-0-48-661798-5 Seite 468, 
+474, * Seite 468 * * Seite 474 *
+• A D Mccormack ET AL: "A Comparison of 
+Granular Additives for use in Cigarette Filters", , 
+1. Januar 2005 (2005-01-01), Seiten 1-4, 
+XP055180528, Gefunden im Internet: 
+URL:http://www.essentrafilters.com/media/1 
+4705/2005-A-Comparison-of-Granular-Additiv 
+es-for-Use-in-Cigarette-PDF-.pdf [gefunden am 
+2015-03-31]
+
+
+===== page 3 =====
+EP 2 606 754 B1
+3
+5
+10
+15
+20
+25
+30
+35
+40
+45
+50
+55
+Beschreibung
+[0001]Die vorliegende Erfindung betrifft ein Verfahren
+und eine Vorrichtung zur Messung der Position von Seg-
+menten mit einer oder mehreren absorbierenden Sub-
+stanzen in Multisegmentfilterstäben in der tabakverar-
+beitenden Industrie.
+[0002]Um den Filtereffekt von Zigarettenfiltern aus
+Cellulose-Acetat-Filtern effektiver und selektiver zu ge-
+stalten, werden oft Cellulose-Acetat-Filter mit Granulat
+aus fein verteiltem, absorbierendem Material beauf-
+schlagt. Dazu gehört beispielsweise Aktivkohle-Granu-
+lat, das durch eine große innere Porenoberfläche vor al-
+lem unpolare Moleküle aus dem Tabakrauch absorbiert.
+Dazu gehören auch andere Materialien in Pulverform,
+wie beispielsweise fein verteilter Tabak, Silikagel oder
+Holzspäne, die mit in den Zigarettenfilter eingearbeitet
+werden. Das Granulat wird in einer Filterstabmaschine
+als Prozessschritt in das ausgebreitete Cellulose-Acetat
+eingebracht, bevor es unter Aufsprühen eines Weichma-
+chers zur Formierung des Filterstranges kommt, der
+schließlich mit Papier umhüllt und in einzelne Stäbe ge-
+schnitten wird. In einer Multisegment-Filterstabmaschine
+werden schließlich einzelne Segmente aus unterschied-
+lich dotierten Filterstäben aneinandergesetzt, ein-
+schließlich reiner Cellulose-Acetat-Stäbe, so dass letzt-
+lich ein fertiges Filterelement für eine Zigarette aus zwei
+oder mehr Segmenten entsteht.
+[0003]Die Konzentration des Granulats ist dabei nicht
+gleichmäßig im Filtertow verteilt. Sie hängt sowohl von
+der Gleichmäßigkeit der Auftragung ab, als auch von der
+Gleichmäßigkeit der anschließenden Kompression des
+Filtertows in den Filterstab, während der Stabformung
+im Einlauftrichter der Filterstabmaschine. Der Kompres-
+sionsgrad hängt vom Verhältnis der Geschwindigkeit des
+einlaufenden, ausgebreiteten Filtertows zur Geschwin-
+digkeit des Filterstrangs ab. Es besteht somit ein großes
+Interesse, sowohl die Verteilung des Granulats in den
+einzelnen Segmenten des Filterstrangs als auch die ein-
+zelnen Positionen der Segmentkanten als Profilmessung
+zu erfassen und fehlerhafte Filterstäbe aus der Produk-
+tion auszuschleusen. Fehlerhaft ist ein Filterstab dann,
+wenn der Mittelwert an Granulat von einem vorbestimm-
+ten Sollwert zu stark abweicht, die Verteilung im Filter-
+stab zu inhomogen ist oder die gemessenen Positionen
+der Segmentkanten mit den Sollwerten für die Segment-
+kanten nicht übereinstimmen.
+Aus DE 101 59 233 A1 ist ein Verfahren zur Herstellung
+von Filtern für Filterzigaretten bekannt. Bei dem Verfah-
+ren wird ein Filtergranulat vor der Strangform-Vorrich-
+tung taktweise derart aufgetragen, dass im Filterstrang
+granulatfreie und granulatbehaftete Zonen von vorzugs-
+weise gleicher Länge einander abwechseln. Mit Hilfe ei-
+nes Mikrowellenresonators wird der Übergang von gra-
+nulatfreien zu granulatbehafteten Zonen erfasst. Bei dem
+bekannten Verfahren werden sowohl die Resonanzfre-
+quenzverschiebung als auch die Verbreiterung der Re-
+sonanzkurve erfasst und ausgewertet. Aufgrund der
+räumlichen Ausdehnung des Messbereichs in dem Mi-
+krowellenresonator besitzt das bekannte Verfahren eine
+zu schlechte Ortsauflösung, um die Übergangskante zu
+erfassen.
+DE2455271 offenbart ein Verfahren zur Messung der Po-
+sition von Abschnitten mit absorbierenden Substanzen
+in Multisegmentfilterstäben der tabakverarbeitenden In-
+dustrie. Dabei wird der Filterstrang durch den frequenz-
+bestimmenden Kondensator eines Resonanzkreises ge-
+führt, der mit einem Signal konstanter Frequenz beauf-
+schlagt wird. Mittels zweier Differenzierglieder wird die
+zweite Ableitung des Ausgangssignals gebildet, deren
+Nullstellen den Wendepunkten des Ausgangssignals
+entsprechen und die Segmentkanten anzeigen.
+[0004]Der Erfindung liegt die Aufgabe zugrunde, ein
+Verfahren der eingangs beschriebenen Art bereitzustel-
+len, das mit möglichst einfachen Mitteln eine genaue
+Ortsauflösung erlaubt und somit die Segmentkanten prä-
+zise erfassen kann.
+Erfindungsgemäß wird die Aufgabe durch ein Verfahren
+mit den Merkmalen aus Anspruch 1 gelöst. Vorteilhafte
+Ausgestaltungen bilden den Gegenstand der Unteran-
+sprüche.
+[0005]Das erfindungsgemäße Verfahren ist vorgese-
+hen und bestimmt zur Messung der Position von Ab-
+schnitten mit einer absorbierenden Substanz in Multiseg-
+mentfilterstäben der tabakverarbeitenden Industrie. Un-
+ter absorbierenden Substanzen werden nachfolgend
+Substanzen verstanden, die durch ihre guten Absorpti-
+onseigenschaften in der Lage sind, aus dem Tabakrauch
+bestimmte Moleküle oder Molekülgruppen herauszufil-
+tern. Wie im Falle von Aktivkohle können sie auch elek-
+trisch leitfähig sein. Bei dem erfindungsgemäßen Ver-
+fahren wird eine zeitlich variierende Resonanzfrequenz-
+verschiebung A und/oder Resonanzlinienverbreiterung
+B bei Bewegung eines Filterstabes in seiner Längsrich-
+tung mit einem Mikrowellenresonator gemessen. Dabei
+weist der Mikrowellenresonator eine Feldausbreitung
+aus, die in Filterstrangrichtung kleiner ist als die Länge
+eines zu messenden Filtersegmentes. Der Mikrowellen-
+resonator misst in an sich bekannter Weise die Verschie-
+bung seiner Resonanzfrequenz A gegenüber seinem
+Leerzustand und/oder eine Vergrößerung der Halbwerts-
+breite der Resonanzkurve B. In einem nachfolgenden
+Schritt wird ein Differenzenquotient ΔA und/oder ΔB der
+Resonanzfrequenzverschiebungen und Resonanzkur-
+venverbreiterungen, bezogen auf die Längsrichtung des
+Filterstabes, gebildet. Der Differenzenquotient gibt an,
+wie sich an einem Ort oder in einem Ortsbereich die Re-
+sonanzfrequenzverschiebung, und/oder Resonanzkur-
+venverbreiterung mit dem Ort ändert.
+[0006]Bei dem erfindungsgemäßen Verfahren wer-
+den aus den jeweiligen Differenzenquotienten die loka-
+len Extremwerte ermittelt. Bei der Auswertung der Re-
+sonanzfrequenzverschiebung wird also ein lokaler Ex-
+tremwert von ΔA in Längsrichtung des Filterstabes be-
+stimmt. Bei der Auswertung der Resonanzkurvenverbrei-
+terung wird entsprechend ein lokaler Extremwert von ΔB
+1 2 
+
+
+===== page 4 =====
+EP 2 606 754 B1
+4
+5
+10
+15
+20
+25
+30
+35
+40
+45
+50
+55
+in Längsrichtung des Filterstabes gebildet. Bei den Ex-
+tremwerten handelt es sich um lokale Maxima und lokale
+Minima. Erfindungsgemäß erfolgt in einem nachfolgen-
+den Schritt eine Zuordnung der lokalen Extremwerte als
+Position eines Übergangs von einem Abschnitt mit grö-
+ßerem Gehalt an absorbierenden Substanzen zu einem
+Abschnitt ohne oder mit geringerem Gehalt an absorbie-
+renden Substanzen und umgekehrt. Die Erfindung be-
+ruht auf der Erkenntnis, dass die Position des Übergangs
+zu einem Abschnitt mit einer absorbierenden Substanz
+sehr genau durch die Maxima und Minima des jeweiligen
+Differenzenquotienten bestimmt werden kann, da die Än-
+derung des A-, oder B-Wertes des Resonators dann am
+größten ist, wenn sich die Segmentkante des Multifilter-
+stabes gerade durch das Maximum des räumlich eng
+begrenzten elektrischen Feldes des Mikrowellenresona-
+tors hindurchbewegt. Das erfindungsgemäße Verfahren
+erlaubt dabei eine Auflösung der Position des Über-
+gangs, die deutlich kleiner als die Ortsauflösung, also die
+Feldkonzentrationszone, des verwendeten Mikrowellen-
+resonators ist.
+[0007]In einer bevorzugten Weiterbildung des erfin-
+dungsgemäßen Verfahrens ist eine vorbestimmte Min-
+destlänge für ein zu messendes Filtersegment vorgese-
+hen. Diese Mindestlänge eines Filtersegmentes darf be-
+vorzugt die räumliche Ausdehnung des elektrischen Fel-
+des des Resonators in Strangrichtung nicht unterschrei-
+ten, weil sonst eine Positionsbestimmung der Segment-
+kanten nicht mehr möglich ist. Somit ist es vorteilhaft,
+den Auflösungsbereich des Resonators so klein wie
+möglich zu gestalten. Die Mindestlänge für die Größe der
+Filtersegmente dient dazu, die lokalen Extremwerte ent-
+lang der Längsrichtung des Filterstabes zu detektieren,
+bzw. gegebenenfalls umzuschalten von der Maximum-
+detektion des Differenzenquotienten auf die Minimum-
+detektion, infolge des Vorzeichenwechsels des Differen-
+zenquotienten. Hierzu werden die lokalen Extremwerte
+als absolute Extremwerte auf der Mindestlänge ermittelt.
+Wenn die Mindestlänge größer als der erwartete Abstand
+zwischen zwei zu erfassenden Abschnitten und kleiner
+als der doppelte Abstand ist, dann entspricht ein abso-
+luter Extremwert auf der Mindestlänge einem lokalen Ex-
+tremwert.
+[0008]Alternativ oder ergänzend ist es auch möglich,
+die lokalen Extremwerte des Differenzenquotienten zu
+ermitteln, indem Maximal- bzw. Minimalwerte vorgege-
+ben werden, bei deren Unter- oder Überschreiten ein
+nachfolgender Extremwert als lokaler Extremwert des
+Differenzenquotienten identifiziert wird. Auch kann das
+Unterschreiten des vorbestimmten Minimalwerts als Hin-
+weis genutzt werden, dass zuvor ein lokales Maximum
+vorgelegen haben muss und nachfolgend ein lokales Mi-
+nimum zu detektieren ist. Ebenso bei Überschreiten des
+vorbestimmten Maximalwerts, wobei dann ein lokales
+Minimum vorher vorgelegen haben muss und ein lokales
+Maximum folgt.
+[0009]In einer weiter bevorzugten Ausgestaltung wird
+einem Minimum des Differenzenquotienten ein Über-
+gang von einem Bereich mit einer absorbierenden Sub-
+stanz zu einem Bereich ohne absorbierende Substanz
+zugeordnet. Entsprechend wird bevorzugt einem Maxi-
+mum des Differenzquotienten ein Übergang von einem
+Bereich ohne absorbierende Substanz zu einem Bereich
+mit absorbierender Substanz zugeordnet. Einem Über-
+gang von einem Bereich geringerer Dichte des absorbie-
+renden Materials zu einem Bereich größerer Dichte ent-
+spricht in der Regel einem Maximum des Differenzen-
+quotienten, das exakt an der Übergangskante der zwei
+Segmente gemessen werden kann. Umgekehrt ent-
+spricht einem Übergang von einem Bereich höherer
+Dichte des absorbierenden Materials zu einem Bereich
+niedrigerer Dichte in der Regel einem Minimum des Dif-
+ferenzenquotienten, das wieder exakt an der Übergangs-
+kante der zwei Segmente auftritt. Indem auf die Maxima
+bzw. Minima des Differenzenquotienten abgestellt wird,
+können die Wendepunkte in der Resonanzfrequenzver-
+schiebung A bzw. Resonanzkurvenverbreiterung B ge-
+nau identifiziert werden. In den Wendepunkten ändern
+sich die dielektrischen Eigenschaften des gemessenen
+Filterstabes aufgrund der absorbierenden Substanzen,
+so dass der Übergang und damit die Segmentkante sehr
+genau erfasst werden kann. Dies bezieht sich somit nicht
+nur auf Segmentkanten zwischen einem Segment aus
+Filtertow-Material mit einer absorbierenden Substanz,
+sondern auch auf Kanten zwischen Segmenten mit un-
+terschiedlichen absorbierenden Substanzen und auf
+Kanten zwischen Segmenten mit unterschiedlichen
+Dichten der gleichen absorbierenden Substanz.
+[0010]Erfindungsgemäss wird in die Messwerte um
+den Extremwert des Differenzenquotienten eine vorbe-
+stimmte Kurve angepasst, deren Scheitelwert als Posi-
+tion des Übergangs bestimmt wird. Indem eine vorbe-
+stimmte Kurve, bevorzugt eine Parabel, beispielsweise
+durch Regression an Differenzenquotienten um den Ex-
+tremwert und dessen Umgebung angelegt wird, kann die
+Position des Extremwertes des Differenzenquotienten
+sehr genau aus einer Vielzahl von Messwerten in der
+Umgebung des Extremwertes bestimmt werden.
+[0011]Erfindungsgemäss wird zusätzlich die Masse
+der absorbierenden Substanz in einem Segment be-
+stimmt, wobei der Massenwert proportional zu dem im
+Längsrichtung zwischen den zwei benachbarten Seg-
+mentkanten integrierten Verlaufes von A- und/oder B-
+Werten ist. Da die Grenzen des Abschnitts mit dem erf-
+mdungsgemäßen Verfahren sehr genau bekannt sind,
+kann durch die Integrationsbildung von A- und/oder B-
+Werten zwischen den zwei benachbarten Segmentkan-
+ten ein reproduzierbarer und präziser Messwert gewon-
+nen werden. Dieser Integralwert zwischen zwei benach-
+barten Segmentkanten ist durch die absorbierende Sub-
+stanz in dem Abschnitt verursacht und somit proportional
+zu der insgesamt in dem Abschnitt vorhandenen Masse
+an absorbierender Substanz.
+[0012]Bevorzugt wird bei einem Filterstrang als ab-
+sorbierende Substanz abschnittsweise Aktivkohle einge-
+bracht. Der Anteil an den gemessenen Resonanzfre-
+3 4 
+
+
+===== page 5 =====
+EP 2 606 754 B1
+5
+5
+10
+15
+20
+25
+30
+35
+40
+45
+50
+55
+quenzverschiebungen, die durch Schwankungen der
+Dichte im Filtertow hervorgerufen wird, ist gering gegen-
+über der Resonanzfrequenzverschiebung, die durch die
+Aktivkohle hervorgerufen wird.
+[0013]In einem anderen Fall wird bevorzugt bei einem
+Filterstrang als absorbierende Substanz abschnittswei-
+se Silikagel eingebracht. Der Anteil an der gemessenen
+Resonanzkurvenverbreiterung, die durch Schwankun-
+gen der Dichte im Filtertow hervorgerufen wird, ist gering
+gegenüber der Resonanzkurvenverbreiterung, die durch
+das Silikagelgranulat hervorgerufen wird.
+[0014] Bevorzugt ist die Messzone des Mikrowellen-
+resonators in Strangsrichtung kleiner als 10 mm, wenn
+die zu bestimmende Segmentlänge größer oder gleich
+10 mm ist. Wenn die zu bestimmenden Segmentlänger
+größer oder gleich 3 mm sind, kann mit einer Messzone
+gearbeitet werden, die in Strangrichtung kleiner als 3 mm
+ist.
+In einer besonders bevorzugten Ausgestaltung ist der
+Mikrowellenresonator in einer Multisegmentfiltermaschi-
+ne angeordnet. In einer solchen Maschine wird der Fil-
+terstrang durch einen Antrieb der Maschine fortbewegt.
+Die Position des Filterstrangs, die beispielsweise bei der
+Bildung des Differenzenquotienten bekannt sein muss,
+wird in dieser Ausgestaltung durch bevorzugt digital ge-
+pulste Signale der Multisegmentfiltermaschine gewon-
+nen. In dieser Ausgestaltung wird also ein Mikrowellen-
+resonator in eine Multisegmentfiltermaschine integriert,
+wobei die Auswerteeinrichtung ihre Positionssignale von
+einem oder mehreren Antrieben der Multisegmentfilter-
+maschine erhält.
+Ebenfalls ist es möglich, den Mikrowellenresonator in ei-
+ner Filterstab-Teststation anzuordnen, in der der Filter-
+stab durch einen Schrittmotor angetrieben wird. Die Po-
+sition des Filterstrangs zur Bildung des Differenzenquo-
+tienten wird bei dieser Ausgestaltung durch Signale von
+einem Schrittmotor der Filterstab-Teststation gemessen.
+[0015] Die Erfindung wird nachfolgend anhand eines
+Ausführungsbeispiels näher erläutert. Es zeigt:
+Fig. 1 eine Filterstabmaschine mit einem Mikrowel-
+lensensor am Filterstrang zur Positionsmes-
+sung des Granulats,
+Fig. 2 beispielhafte Messwerte für die Resonanzfre-
+quenzverschiebung an einem Filterstab und
+Fig. 3 die Anpassung mit Hilfe einer Parabel zur Be-
+stimmung des Übergangs an einem Abschnitt
+mit eingebrachter Aktivkohle.
+[0016]Fig. 1 zeigt in einer schematischen Ansicht eine
+Multifilterstab-Maschine mit einem Mikrowellenresona-
+tor 11 am Multifilterstrang zur Positionsmessung und In-
+haltsbestimmung der Segmente. Eine Transportvorrich-
+tung 15 durchläuft eine Reihe von Zugabestationen 1 bis
+5. In den Zugabestationen können kontinuierlich im Dau-
+erbetrieb oder getaktet einzelne Segmente der Trans-
+portvorrichtung 15 zugegeben werden. In einer solchen
+Zugabestation erfolgt beispielsweise eine abschnittswei-
+se Zugabe von Aktivkohlesegmenten.
+[0017]Der so vorbereitete Multifilterstrang wird in
+Richtung T transportiert und durchläuft einen Einlauf-
+trichter 6, in dem der Multifilterstrang geformt wird. Von
+einer Papier-Bobine 7 wird dem Multifilterstrangstrang
+Papier zugeführt. In der Abgabestation 9 erfolgt eine
+Leimzugabe, wobei der Leim in einer Erhitzungszone 10
+aushärtet. Aus der Erhitzungszone tritt ein mit Papier um-
+hüllter Filterstrang aus, der den Mikrowellenresonator 11
+durchläuft. In dem Mikrowellenresonator 11 wird eine Re-
+sonanzfrequenzverschiebung A bzw. Resonanzverbrei-
+terung B der Resonanzkurve gegenüber dem leeren Mi-
+krowellenresonator gemessen und die gemessenen
+Werte an eine Mikrowellenmesseinrichtung 14 weiterge-
+leitet. Die Messeinrichtung 14 wertet gemäß dem erfin-
+dungsgemäßen Verfahren die Position der Abschnitte
+mit der absorbierenden Substanz, etwa Aktivkohle aus
+und steuert eine Auswurfeinrichtung 13 an, mit der feh-
+lerhafte Filterstäbe ausgeworfen werden. Der in dem Mi-
+krowellenresonator 11 gemessene Filterstrang wird über
+eine getaktet arbeitende Schneideinrichtung 12 in Filter-
+stäbe 16 geschnitten. Bei der FilterstabMaschine gemäß
+Fig. 1 ist der Mikrowellenresonator hinter der Erhitzungs-
+zone 10 angeordnet und arbeitet somit on-line in der Mul-
+tifilterstab-Maschine. Alternativ oder zusätzlich ist es
+auch möglich, einen Mikrowellenresonator 11 vorzuse-
+hen, der at-line in einer Kontrolleinheit arbeitet und an
+dem Multisegmentfilterstäbe probeweise gemessen
+werden.
+[0018]Fig. 2 zeigt den Verlauf der Resonanzfrequenz-
+verschiebung A in einem Filterstrang über eine Länge
+von ungefähr 110 mm. Im Bereich zwischen 0 mm und
+10 mm, 45 mm und 65 mm sowie 100 mm bis 110 mm
+ist in grau schraffierten Bereichen 22 Aktivkohle einge-
+bracht. Deutlich zu erkennen in Fig. 2 ist, dass die auf-
+genommenen Messwerte 20 für die Resonanzfrequenz-
+verschiebung A in den Abschnitten 22 jeweils ein Maxi-
+mum besitzen. Gleichzeitig ist auch zu erkennen, dass
+die Messwerte bereits vor den Abschnitten 22 ansteigen
+und auch nachfolgend zu den Abschnitten 22 langsam
+abfallen. Ursache hierfür ist, dass das Messfeld des Mi-
+krowellenresonators 11 eine Ortsauflösung von ungefähr
+3 mm besitzt. In Fig. 2 sind mit 24 die Differenzenquoti-
+enten der A-Werte aufgetragen. Der Differenzenquotient
+ΔA berechnet sich hierbei zu:
+wobei A(X1), A(X2) die gemessene Resonanzfrequenz-
+verschiebung A an den Positionen X1 und X2 bezeichnet.
+Andere Definitionen des Differenzquotienten mit zwei
+oder mehr Stützstellen sind möglich. Der Verlauf 24 der
+als Differenzenquotient ermittelten ΔA-Werte zeigt in Fig.
+2 jeweils ein Maximum 26 beim Übergang von einem
+5 6 
+
+
+===== page 6 =====
+EP 2 606 754 B1
+6
+5
+10
+15
+20
+25
+30
+35
+40
+45
+50
+55
+Bereich ohne Aktivkohle in den Bereich mit Aktivkohle
+und ein Minimum 28 beim Übergang aus dem Bereich
+mit Aktivkohle in einem Bereich ohne Aktivkohle.
+[0019] Je nach der zu messenden absorbierenden
+Substanz in einer Segmentzone kann zur Kantenbestim-
+mung und Inhaltsmessung die Größe A (Resonanzfre-
+quenzverscheibung) oder die Größe B (Resonanzkur-
+venverbreiterung) des Mikrowellenresonators herange-
+zogen werden. Der entsprechende Differenzenquotient
+der B-Werte errechnet sich anlog zu obiger Gleichung zu: 
+[0020]Fig. 3 zeigt in einer vergrößerten Ansicht eine
+Segmentkante bei 10,5 mm, die einen Übergang von ei-
+nem Bereich ohne Aktivkohle (kleiner als 10, 5mm) zu
+einem Bereich mit Aktivkohle (größer als 10,5 mm) zeigt.
+Fig. 3 ist keine Vergrößerung der Messwerte aus Fig. 2,
+sondern ein anderes Messbeispiel an einem Filterstrang.
+Deutlich zu erkennen in Fig. 3 ist, dass die Resonanz-
+frequenzverschiebungen 30 an der Segmentkante 32
+ansteigen. Die Differenzenquotienten 34 besitzen eine
+deutlich klarer strukturierte Kontur, die an der Segment-
+kante 32 ein Maximum 36 besitzt. Durch das Abstellen
+auf das Maximum als Extremwert kann die Position des
+Übergangs genauer erfasst werden.
+[0021]Das Maximum 36 wird bestimmt, indem eine
+Parabel 38 an die Werte für die Differenzenquotienten
+gefittet wird, beispielsweise durch Regression. Auf diese
+Weise ist es möglich, aus den Mess-Signalen eines Mi-
+krowellenresonators mit einer Feldkonzentrationszone
+von 3 mm Länge eine Messgenauigkeit bei Bestimmung
+der Segmentkante 32 von 0,2 mm oder weniger zu er-
+reichen.
+Neben der vorstehend beschriebenen Messung der Po-
+sitionen der Segmentkanten werden die A-, bzw. B-
+Messwerte auch dazu herangezogen, die Masse der ab-
+sorbierenden Substanz, wie etwa Aktivkohle, in dem je-
+weiligen Filterstrangsegment zu bestimmen. Durch ein
+Integrieren der A- oder B-Werte über die Länge des je-
+weiligen Segmentes, wird ein Integralwert im betreffen-
+den Segment bestimmt. Versuche haben ergeben, dass
+für Aktivkohle die integrale Resonanzfrequenzverschie-
+bung dabei unabhängig von der Granulatgröße und den
+unterschiedlichen Sorten der eingesetzten Aktivkohle ist.
+Zwar ist die Abhängigkeit der integralen Resonanzfre-
+quenzverschiebung nicht immer linear gegenüber der
+Masse der Aktivkohle pro Segment, doch erlaubt die
+weitgehende Unabhängigkeit von Sorte und Korngröße
+diesen Zusammenhang einmal vorab in einer Kalibrati-
+onsmessung zu bestimmen und in einer Kennlinie fest-
+zuhalten. Eine Rekalibrierung zwischen verschiedenen
+Produktionsvorgängen an der Maschine ist nicht erfor-
+derlich.
+Patentansprüche
+1. Verfahren zur Messung der Position von Abschnitten
+mit absorbierenden Substanzen und zur Messung
+deren Masse in Multisegmentfilterstäben der tabak-
+verarbeitenden Industrie, mit folgenden Verfahrens-
+schritten:
+- Messen einer variierenden Resonanzfre-
+quenzverschiebung A und / oder Resonanzlini-
+enverbreiterung B bei Bewegung des Multiseg-
+mentfilterstabes in seiner Längsrichtung mit ei-
+nem Mikrowellenresonator, der eine Feldkon-
+zentration in einem Raumbereich aufweist, wo-
+bei dieser Raumbereich in Strangrichtung klei-
+ner als die zu bestimmende Segmentlänge ist,
+- Bilden eines Differenzenquotienten ΔA der Re-
+sonanzfrequenzverschiebung A und / oder ΔB
+der Resonanzlinienverbreiterung B, bezogen
+auf die Längsrichtung,
+- Ermitteln von lokalen Extremwerten der jewei-
+ligen Differenzenquotienten und
+- Zuordnen der lokalen Extremwerte als Position
+eines Übergangs von einem Abschnitt mit hö-
+herem Gehalt an absorbierender Substanz zu
+einem Abschnitt ohne oder mit niedrigerem Ge-
+halt an absorbierender Substanz und umge-
+kehrt, wobei an die lokalen Differenzenquotien-
+ten um den Extremwert herum eine vorbestimm-
+te Kurve angepasst wird, deren Scheitelwert als
+Position dem Übergang zugeordnet wird, und
+- zusätzlich die Masse der absorbierenden Sub-
+stanzen in einem Abschnitt bestimmt wird, wo-
+bei der Massewert proportional zu den aufinte-
+grierten A-Werten und/oder B-Werten zwischen
+zwei benachbarten Übergängen ist.
+2. Verfahren nach Anspruch 1, dadurch gekenn-
+zeichnet, dass eine vorbestimmte Mindestlänge der
+einzelnen Filterstabsegmente vorgesehen ist und
+die lokalen Extremwerte des Differenzenquotienten
+als absolute Extremwerte auf der Mindestlänge er-
+mittelt werden.
+3. Verfahren nach Anspruch 1 oder 2, dadurch ge-
+kennzeichnet, dass nach Unterschreitung eines
+vorbestimmten Minimalwertes des Differenzenquo-
+tienten und/oder nach Überschreiten eines vorbe-
+stimmten Maximalwertes ein nachfolgender Extrem-
+wert als lokaler Extremwert identifiziert wird.
+4. Verfahren nach einem der Ansprüche 1 bis 3, da-
+durch gekennzeichnet, dass einem Maximum ein
+Übergang von einem Bereich ohne oder mit niedri-
+gerem Gehalt an absorbierender Substanz zu einem
+Bereich mit höherem Gehalt an absorbierender Sub-
+stanz zugeordnet wird.
+7 8 
+
+
+===== page 7 =====
+EP 2 606 754 B1
+7
+5
+10
+15
+20
+25
+30
+35
+40
+45
+50
+55
+5. Verfahren nach einem der Ansprüche 1 bis 3, da-
+durch gekennzeichnet, dass  einem Minimum ein
+Übergang von einem Bereich mit höherem Gehalt
+an absorbierender Substanz zu einem Bereich ohne
+oder mit niedrigerem Gehalt an absorbierender Sub-
+stanz zugeordnet wird.
+6. Verfahren nach Anspruch 1, dadurch gekenn-
+zeichnet, dass eine Parabel an die Werte der Dif-
+ferenzenquotienten um den Extremwert herum an-
+gepasst wird.
+7. Verfahren nach einem der Ansprüche 1 bis 6, da-
+durch gekennzeichnet, dass  als absorbierende
+Substanz Aktivkohle abschnittsweise in dem Filter-
+stab vorgesehen ist.
+8. Verfahren nach einem der Ansprüche 1 bis 7, da-
+durch gekennzeichnet, dass  als absorbierende
+Substanz Silikagel abschnittsweise in dem Filterstab
+vorgesehen ist.
+Claims
+1. A method for the measurement of the position of sec-
+tions containing absorbing substances and for the
+measurement of the mass thereof in multi-segment
+filter rods of the tobacco processing industry, with
+the following procedural steps:
+• measurement of a variable resonance frequen-
+cy shift A and/or a resonance line broadening B
+upon movement of the multi-segment filter rod
+in its longitudinal direction by a microwave res-
+onator, which has a field concentration in a spa-
+tial area, wherein this spatial area in the string
+direction is smaller than the segment length to
+be determined,
+• generation of a difference quotient ΔA of the
+resonance frequency shift A and/or ΔB of the
+resonance line broadening B with regard to the
+longitudinal direction,
+• detection of local extremal values of the re-
+spective difference quotients and
+• assigning the local extremal values as position
+of a transition from a section with a higher con-
+tent of absorbing substances to a section without
+any or with a lower content of absorbing sub-
+stances and vice versa, wherein a predeter-
+mined curve is fitted to the local difference quo-
+tients around the extremal value, whose peak
+value is assigned to the transition as a position,
+and
+• the mass of the absorbing substances in a sec-
+tion is determined in addition, wherein the mass
+value is proportional to the integrated A-values
+and/or B-values between two neighbouring tran-
+sitions.
+2. The method according to claim 1, characterised in
+that a predetermined minimum length of the individ-
+ual filter rod segments is provided and the local ex-
+tremal values of the difference quotient are deter-
+mined as absolute extremal values on the minimum
+length.
+3. A method according to claim 1 or 2, characterised
+in that after falling below a predetermined minimum
+value of the difference quotient and/or after exceed-
+ing a predetermined maximum value, a subsequent
+extremal value is identified as local extremal value.
+4. A method according to any one of the claims 1 to 3,
+characterised in that a transition from an area with-
+out any or with lower content of absorbing substanc-
+es to an area with a higher content of absorbing sub-
+stances is assigned to a maximum.
+5. A method according to any one of the claims 1 to 3,
+characterised in that a transition from an area with
+higher content of absorbing substances to an area
+without any or with a lower content of absorbing sub-
+stances is assigned to a minimum.
+6. The method according to claim 1, characterised in
+that a parabola is fitted to the values of the difference
+quotients around the extremal value.
+7. A method according to any one of the claims 1 to 6,
+characterised in that activated carbon is provided
+as absorbing substance in the filter rod in sections.
+8. A method according to any one of the claims 1 to 7,
+characterised in that silica gel is provided as ab-
+sorbing substance in the filter rod in sections.
+Revendications
+1. Procédé de mesurage de la position de sections
+avec substance absorbante et du mesurage de leur
+masse dans des tiges de filtre multi-segment de l’in-
+dustrie du tabac, avec les étapes du procédé sui-
+vantes:
+• mesurage d’un décalage variable de la fré-
+quence de résonance A et/ou d’un élargisse-
+ment de ligne de résonance B chez mouvement
+de la tige de filtre multi-segment dans sa direc-
+tion longitudinale avec un résonateur à micro-
+ondes, qui a une concentration de champ dans
+une région spatiale, cette région spatiale dans
+la direction du brin étant plus petite que la lon-
+gueur de segment qu’il faut déterminer,
+• génération d’un quotient des différences ΔA
+9 10 
+
+
+===== page 8 =====
+EP 2 606 754 B1
+8
+5
+10
+15
+20
+25
+30
+35
+40
+45
+50
+55
+du décalage de la fréquence de résonance A
+et/ou ΔB de l’élargissement de ligne de réso-
+nance B relatif à la direction longitudinale,
+• détection de valeurs extrêmes locales des quo-
+tients des différences respectifs, et
+• attribuer les valeurs extrêmes locales comme
+position d’une transition d’une section avec con-
+tenu plus grand de substance absorbante à une
+section sans aucun ou plus petit contenu de
+substance absorbante et vice versa, une courbe
+prédéterminée étant réajustée aux quotients
+des différences locales autour de la valeur ex-
+trême, dont la valeur de crête est attribuée à la
+transition comme position, et
+• la masse de la substance absorbante dans une
+section est en outre déterminée, la valeur de
+masse étant proportionnelle à des valeurs A
+et/ou valeurs B intégrés entre deux transitions
+avoisinantes.
+2. Procédé selon la revendication 1, caractérisé en ce
+que une longueur minimale prédéterminée des seg-
+ments individuels de la tige de filtre est prévue et les
+valeurs extrêmes locales du quotient des différences
+sont déterminées comme des valeurs extrêmes ab-
+solues sur la longueur minimale.
+3. Procédé selon la revendication 1 ou 2, caractérisé
+en ce que après une valeur minimale prédéfinie non
+atteinte du quotient des différences et/ou après un
+dépassement d’une valeur maximale prédéfinie, une
+valeur extrême suivante est identifiée comme valeur
+extrême locale.
+4. Procédé selon l’une quelconque des revendications
+1 à 3, caractérisé en ce que  une transition d’une
+région sans aucun contenu ou avec contenu plus
+petit de substance absorbante à une région avec
+contenu plus grand de substance absorbante est at-
+tribuée à un maximum.
+5. Procédé selon l’une quelconque des revendications
+1 à 3, caractérisé en ce que  une transition d’une
+région avec contenu plus grand de substance ab-
+sorbante à une région avec sans aucun contenu ou
+avec contenu plus petit de substance absorbante est
+attribuée à un minimum.
+6. Procédé selon la revendication 1, caractérisé en ce
+que une parabole est réajustée aux valeurs des quo-
+tients des différences autour de la valeur extrême.
+7. Procédé selon l’une quelconque des revendications
+1 à 6, caractérisé en ce que  du charbon actif est
+prévu comme substance absorbante dans la tige de
+filtre par sections.
+8. Procédé selon l’une quelconque des revendications
+1 à 7, caractérisé en ce que  du gel de silice est
+prévu comme substance absorbante dans la tige de
+filtre par sections.
+11 12 
+
+
+===== page 9 =====
+EP 2 606 754 B1
+9
+
+
+
+===== page 10 =====
+EP 2 606 754 B1
+10
+
+
+
+===== page 11 =====
+EP 2 606 754 B1
+11
+IN DER BESCHREIBUNG AUFGEFÜHRTE DOKUMENTE
+Diese Liste der vom Anmelder aufgeführten Dokumente wurde ausschließlich zur Information des Lesers aufgenommen
+und ist nicht Bestandteil des europäischen Patentdokumentes. Sie wurde mit größter Sorgfalt zusammengestellt; das
+EPA übernimmt jedoch keinerlei Haftung für etwaige Fehler oder Auslassungen.
+In der Beschreibung aufgeführte Patentdokumente
+• DE 10159233 A1 [0003] • DE 2455271 [0003]

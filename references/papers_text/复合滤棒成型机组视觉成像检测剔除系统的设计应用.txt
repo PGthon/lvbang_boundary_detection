@@ -1,0 +1,601 @@
+
+
+===== page 1 =====
+中国烟草学报 Acta Tabacaria Sinica 2025 Vol.31 No.2  
+ 
+基金项目：湖北中烟工业有限责任公司科技项目“单通道轮式线性复合技术研发及应用”（2022JSXX4WH2B036） 
+作者简介：卢晓波（1990—），硕士，工程师，主要研究方向为新型烟草电气及机械设备控制技术研究，Tel：13277051455，Email：luxb@wh.hbtobacco.cn 
+通讯作者：徐海（1973—），工程师，从事烟机设备研发及管理工作，Email：xuhai@wh.hbtobacco.cn 
+收稿日期：2024-01-15；网络出版日期：2024-10-25    
+30 
+卢晓波，徐海，朱俊召，等. 复合滤棒成型机组视觉成像检测剔除系统的设计应用[J]. 中国烟草学报，
+2025，
+31（
+2）：
+30-38. LU Xiaobo, 
+XU Hai, ZHU Junzhao, et al. Design and application of visual imaging detection and removal system for the composite filter rod molding 
+machine[J]. Acta Tabacaria Sinica, 
+2025,31(2):30-38. doi:
+10.16472/j.chinatobacco. 
+2024.005 
+复合滤棒成型机组视觉成像检测剔除系统的设计应用 
+卢晓波，徐海
+*
+，朱俊召，张宇，高冠男，林龙，汤俊 
+湖北中烟工业有限责任公司，武汉市东西湖金山大道 1335 号 430040 
+摘  要：【背景和目的】YL43 滤棒成型机组现有的微波技术无法检测识别加热卷烟生产过程中带有铝箔卷纸的复合滤棒，利用视
+觉成像检测原理设计复合滤棒视觉检测剔除系统。【方法】通过视觉成像检测复合滤棒不同单元的成像灰度差异，区分复合滤棒不
+同单元的特性，对复合滤棒成型过程中出现的拼接间隙过大、相位偏移、单元缺失及单元错位缺陷棒进行在线检测及剔除。【结果】
+以湖北中烟武汉卷烟厂生产的“普通卷纸包裹的常规醋纤单元+铝箔卷纸包裹的发烟段单元”二元复合滤棒为对象进行测试，结果
+表明拼接间隙≥0.5mm、相位偏移≥1mm、单元缺失或单元错位的不合格复合滤棒均能进行剔除，缺陷检测精度可达 0.1 mm，检
+测准确率≥99.5%（α=0.005），剔除准确率 100%。 
+关键词：加热卷烟；二元复合滤棒；视觉成像；检测系统 
+ 
+ 
+加热卷烟烟弹主要由烟草发烟段、中空段、空管
+段、滤嘴段组成。因烟弹中发烟段长度较小，不利于
+接装机接装，故将发烟段与中空段的滤棒进行复合形
+成较长的复合滤棒再与降温段和滤嘴段构成的复合滤
+棒进行接装[1]。而烟草行业中复合滤棒主要用复合滤
+棒成型机进行二元及多元复合，由于滤棒复合机械装
+置的稳定性和精度等原因，复合滤棒成型过程中经常
+会出现拼接间隙、相位偏移、单元缺失、单元错位等
+缺陷[2]，影响复合滤棒的质量，进而影响烟支产品的
+质量。因此，成功检测并有效剔除有拼接缝隙、相位
+偏移、单元缺失及单元错位缺陷的滤棒成为复合滤棒
+生产的一个重要问题。 
+目前已有的复合滤棒检测技术主要是红外线光电
+检测和微波检测两种，傅靖刚等[3]采用红外线光电检测
+技术设计了一种三元复合滤棒在线检测系统，可对拼接
+间隙≥0.3 mm 、相位偏移≥0.3 mm 、单元缺失或单元
+错位的不合格滤棒进行剔除。赵宝生[4]分析了二元复合
+滤棒生产过程中产生组合缝隙、结构不合格、对称度
+偏差等质量缺陷的原因，并采用微波技术检测复合滤
+棒各单元的密度，可以准确剔除生产过程中产生的对
+称度＞l mm、缝隙＞0.3 mm 的缺陷滤棒。湖北中烟加
+热不燃烧卷烟采用“卷制－复合－接装”工艺[1][5]，其
+中复合过程是指将由铝箔卷纸包裹的发烟段和醋纤中
+空降温段通过高透成型纸复合成二元复合段，红外线
+光电检测和微波检测虽然能够在一定程度上检测滤棒
+的缺陷，但铝箔卷纸的金属特性导致红外光电检测和
+微波检测系统无法正常使用。近年来随着计算机硬件
+以及图像处理技术的飞速发展，视觉检测已经广泛应
+用到工业检测中，由于视觉检测技术具有精度高，响
+应速度快等特点，在卷烟生产中，视觉检测也有了一
+定的应用[6-7]，并取得了不错的效果。为此基于视觉技
+术，设计复合滤棒成型机组视觉成像检测剔除系统，
+通过视觉成像检测复合滤棒不同单元的成像灰度差
+异，区分复合滤棒不同单元的特性，识别复合滤棒成
+型过程中出现的拼接间隙过大、相位偏移、单元缺失
+及单元错位缺陷，以解决 YL43 滤棒成型机组现有的
+微波技术无法检测识别加热卷烟生产过程中带有铝箔
+卷纸的复合滤棒的问题。 
+
+
+===== page 2 =====
+卢晓波等  复合滤棒成型机组视觉成像检测剔除系统的设计应用   
+ 
+31 
+1  总体设计 
+1.1  系统结构 
+复合滤棒成型机组视觉成像检测剔除系统主要由
+高速计数单元、图像采集单元、光源控制单元（含光
+源）、图像处理单元等部分组成。如图1 所示，在复合
+机切刀右侧墙板（1）上安装工业线扫相机及光源，通
+过相机盒（ 5）将工业相机 +镜头（2）【相机型号：
+P4-CC-04K07T-00-R，品牌： DALSA ，镜头型号
+FL-YFL3528】及光源（ 3）【型号：CST-SL21-42.9- 
+WYSW，品牌：东莞康视达自动化科技有限公司】固
+定于复合机切刀右侧墙板上。高速计数单元由高速计
+数卡【PCI-1784U PCI 采用总线 4 轴正交解码器和计
+数器卡、研华科技（北京）有限公司】组成，图像处
+理单元包括工控机【CPU 为 Intel i7-9700 3.00 GHz（8
+核），内存为 32 G、诺达佳自动化技术有限公司】。高
+速计数卡控制工业线扫相机采像、缺陷滤棒剔除。 
+ 
+1.复合机切刀右侧墙板  2. 工业线扫相机+镜头  3. 光源  4 、复合
+滤棒  5 、相机盒 
+ 
+图 1 复合滤棒成型机组视觉成像检测剔除系统硬件单元 
+Fig.1 Hardware unit of visual imaging detection and removal 
+system for the composite filter rod forming unit 
+ 
+1.2  工作流程 
+由图 2 所示，复合滤棒成型机启动运行时，编码
+器与复合滤棒成型机主电机信号运行同步，输出信号
+给高速计数卡，并触发工业线扫相机对复合滤棒进行
+采像。采集的图像由图像采集卡接收并传递给工控机，
+图像处理单元做图像预处理以及拼接间隙、相位偏移、
+单元缺失及单元错位缺陷识别。当识别为缺陷滤棒时，
+将信号传递给剔除阀进行剔除[8]。 
+ 
+图 2 复合滤棒成型机组视觉成像检测剔除流程 
+Fig.2 Visual imaging detection and removal process for the 
+composite filter rod forming unit 
+ 
+2  检测方法 
+2.1  复合滤棒图像采集 
+因机台设备原检测工位空间狭小，安装调节可操
+作性低，故在切刀盘前方水平安装视觉检测系统相机
+镜头部件。图 3 所示，工业线扫相机（1）配合线扫镜
+头（5）组成视觉采像组件，当复合滤棒（3）经复合
+滤棒成型机同步带进行输送，高速通过检测通道（4），
+通道内部点光源（2）对复合滤棒（3）产品透光打光，
+透过的光线经线扫镜头到达线扫相机感光芯片处，实
+时采集保存复合滤棒透光图像。 
+
+
+
+===== page 3 =====
+中国烟草学报 Acta Tabacaria Sinica 2025 Vol.31 No.2  
+ 
+32 
+ 
+1.工业线扫相机  2. 点光源  3. 复合滤棒  4. 通道  5. 镜头 
+ 
+图 3 图像采集单元 
+Fig.3 Image acquisition unit 
+ 
+线扫相机横向分辨率为 4 k ，最大扫描行频为 70 
+k，复合机组最高车速为 200 m/min，图像采集分辨率
+为 672 pix ×1600 pix ，换算为扫描行频约为 60 K ，小
+于相机最大扫描行频。复合滤棒规格为 7 mm×88 mm，
+根据图像分辨率，像素分辨率为 0.055 mm/pix ，可保
+证缺陷检测精度可达 0.1 mm[9]。 
+2.2  检测算法 
+视觉成像在线检测算法见图 4，先对复合滤棒图
+像使用全局二值化算法检测图像中高亮区域，如果高
+亮成分宽度较小，但大于等于间隙宽度最小值且小于
+间隙宽度最大值，则判定复合滤棒为拼接间隙缺陷，
+如果高亮成分宽度较大，大于等于间隙宽度最大值，
+则判定复合滤棒为单元缺失缺陷。再使用 OTSU 算法
+对复合滤棒图像做图像分割，分离出复合滤棒图像中
+较亮以及较暗的部分（分别代表复合滤棒的两种组成
+成分），分别通过判断亮暗成分的数量以及亮暗成分的
+排列顺序来判断复合滤棒是否包含单元缺失及单元错
+位缺陷；通过比较各亮暗段的实际分界位置与复合滤
+棒标准规格中分界位置的差异是否超过阈值来判定复
+合滤棒是否包含相位偏移缺陷。 
+ 
+图 4 检测算法 
+Fig.4 Detection algorithm 
+
+
+
+===== page 4 =====
+卢晓波等  复合滤棒成型机组视觉成像检测剔除系统的设计应用   
+ 
+33 
+2.2.1  基于全局二值化的复合滤棒高亮区域检测 
+当线扫相机进行复合滤棒采像时，如果复合滤棒
+各段间拼接处有间隙，或者某段材料缺少，成像结果
+中就会出现高亮区域。高亮区域较复合滤棒的明段和
+暗段都具有更高的亮度，因此使用全局二值化[10]的方
+法来检测，全局二值化的计算公式为： 
+1,f(,)g(,) 0,f(,)
+xyTxy xyT
+>ì= í £î
+         （1） 
+式中： f(,)xy 表示输入图像， g(,)xy 表示二值化
+结果图像，T 取值 200，由复合滤棒样本中高亮区域
+的最小灰度值确定。 
+ 
+ 
+（a）正常复合滤棒
+图像 
+ 
+（b）含拼接间隙 的
+复合滤棒图像 
+ 
+（c）缺少材料 的复
+合滤棒图像 
+ 
+（d）含拼接间隙 复
+合滤棒图像的 全局
+二值化结果 
+ 
+（e）缺少材料 复合
+滤棒图像的 全局二
+值化结果 
+ 
+图 5 基于全局二值化的高亮区域检测 
+Fig.5 High-brightness region detection based on global binarization 
+ 
+如图 5（b）（c）所示，含拼接间隙以及缺少材料
+的复合滤棒都包含高亮区域，对它们的全局二值化处
+理结果见图 5（d）（e）。全局二值化可以有效地分割
+出图像中的拼接间隙以及缺少材料区域。 
+2.2.2  拼接间隙缺陷检测 
+当复合滤棒全局二值化图像中包含高亮区域（参
+考图 5（b）（d）），并且高亮区域宽度大于等于间隙宽
+度最小值且小于间隙宽度最大值，则判定为拼接间隙
+缺陷，公式如下： 
+WGapMinGapGapMaxThreThre £<        （2） 
+式中： WGap 为间隙宽度，mm； GapMinThre 为间隙
+宽度的最小值，mm， GapMaxThre 为间隙宽度的最大值，
+mm。 
+2.2.3  缺少材料的单元缺失缺陷判定 
+当复合滤棒缺少材料，材料缺少区域在全局二值
+化图像中呈现高亮区域（参考图 5（c）（e）），高亮区
+域宽度大于等于间隙宽度最大值，判定为单元缺失缺
+陷。 
+2.2.4  基于 OTSU 的复合滤棒图像分割 
+OTSU 算法又称最大化类间方差法，算法的基本
+思想是对图像设置一个灰度阈值，将图像中像素分为
+A（小于t
+）和 B（大于t
+）两类，使得 A、B 两类
+间的方差最大[11]。算法公式为： 
+i
+01255 ....
+inp nnn= +++ ，
+255
+0 1ii p= =å      （3） 
+0()
+k
+Ai ipkp == å              （4） 
+0
+k
+iimip == å               （5） 
+255
+0Gi imip == å              （6） 
+2
+2 (*())
+()*(1())
+GA
+AA
+mpkm
+pkpks
+-= -
+         （7） 
+
+
+
+===== page 5 =====
+中国烟草学报 Acta Tabacaria Sinica 2025 Vol.31 No.2  
+ 
+34 
+式（3）中 ip 为图像在某个灰度上像素占比， in 为
+图像灰度为 i 的像素数量。图像在所有灰度级上像素
+占比总和为 1。式（4）中 ()Apk 为设定灰度阈值t
+为 k
+时，A 类像素总比例。式（5）中 m为设定灰度阈值t
+为 k 时，A 类像素的灰度值与灰度概率乘积累加和。
+式（6）中 Gm 为整幅图像的灰度均值。式（7）为类间
+方差计算公式。 
+ 
+ 
+（a）正常复合滤棒
+图像 
+ 
+（b）使用 OTSU 复
+合滤棒图像分 割结
+果 
+图 6 基于 OTSU 的复合滤棒图像分割 
+Fig.6 Image segmentation of composite filter rods based on OTSU 
+ 
+使用 OTSU 对复合滤棒图像进行分割，会将复合
+滤棒中亮度较高的材料段（明段）提取出来，参考图
+6（b），由此可以标记出复合滤棒中的明暗段的范围。 
+ 
+2.2.5  明暗段单元缺失缺陷判定 
+单元缺失缺陷的另一种情况是复合滤棒每一段都
+有材料，但明段材料数量或者暗段材料数量较标准规
+格少，图 7（a）为尾部缺少暗段材料。 
+ 
+ 
+（a）尾部暗段材料
+缺失复合滤棒图像 
+ 
+（b）尾部暗段材料
+缺失 复合滤棒图像
+OTSU 分割结果 
+图 7 单元缺失缺陷复合滤棒图像及其 OTSU 分割结果 
+Fig.7 Composite rod images with unit missing defects and their OTSU segmentation results 
+ 
+明暗段缺失缺陷通过比较复合滤棒标准明段数量
+和实际检测的明段数量以及标准暗段数量和实际检测
+的暗段数量是否一致来判定。判断公式为： 
+LLNn =  且 DDNn =         （8） 
+式中：NL 为标准复合滤棒明段数量，nL 为复合滤
+棒实际检测明段数量；ND 为标准复合滤棒暗段数量，
+nD 为复合滤棒实际检测暗段数量。 
+2.2.6  单元错位缺陷判定 
+当复合滤棒明段材料和暗段材料顺序与标准规格
+不一致，称为单元错位缺陷。图 8（a）为第一段与第
+二段的材料顺序颠倒。 
+ 
+ 
+（a）第一 段与第二
+段 的 材料顺序 错位
+复合滤棒图像 
+ 
+（b）第一段与第二
+段 的 材料顺序 错位
+复合滤棒图像 OTSU
+分割结果 
+图 8 单元错位缺陷复合滤棒图像及其 OTSU 分割结果 
+Fig.8 Composite rod images with element dislocation defects and their OTSU segmentation results 
+
+
+
+===== page 6 =====
+卢晓波等  复合滤棒成型机组视觉成像检测剔除系统的设计应用   
+ 
+35 
+单元错位缺陷通过比较复合滤棒明段的灰度均值
+是否同时大于相邻两个暗段的灰度均值来判定（此处
+的明段和暗段为按照标准规格在复合滤棒上截取的部
+分）。判定公式为： 
+  >     且   >            （9） 
+式中：  为明段对应图像区域的灰度均值，   为
+明段左侧暗段对应图像区域的灰度均值，   为明段右
+侧暗段对应图像区域的灰度均值。 
+2.2.7  相位偏移缺陷判定 
+ 
+ 
+（a）相 位偏移缺陷
+复合滤棒图像及 标
+准分界位置 
+ 
+（b）OTSU 分割结果
+及实际分界位置 
+图 9 相位偏移缺陷复合滤棒图像及其 OTSU 分割结果 
+Fig.9 Image of composite filter rod with phase shift defect and its OTSU segmentation result 
+ 
+由于机械运行不可能完全稳定，复合滤棒在切割
+过程中位置波动就会产生相位偏移，表现是复合滤棒
+明暗段长度与标准长度不一致。如图 9（a）所示，红
+线为明暗段间标准分界位置，第一段暗段长度较标准
+长度短，图 9（b）为明段分割结果，绿色竖线为明暗
+段实际分界位置，如果任意一对红线和绿线之间的间
+距大于相位偏移缺陷阈值，则判定为相位偏移缺陷。
+计算公式为： 
+phaseThrepp ii >-           （10） 
+式中：pi 为第 i 个分割点的标准位置， ip 为第 i
+个分割点的实际位置，Threphase 为相位偏移缺陷阈值。 
+ 
+ 
+3  应用效果 
+3.1  试验设计 
+试验设备：YL43 滤棒成型机组（许昌烟草机械
+有限责任公司）安装视觉成像检测剔除系统，烟支综
+合测试台【CERULEAN，Qautum（with X-Ray ），长
+度检测单元精度 0.001 mm】。 
+试验材料：“普通卷纸包裹的常规醋纤单元+铝箔
+卷纸包裹的发烟段单元”二元复合滤棒（湖北中烟工
+业有限责任公司武汉卷烟厂提供），合格的 88 mm 的
+二元复合滤棒示意图（图 10），包含 5 段，分别为发
+烟段 1、中空段 2、发烟段 3、中空段 4、发烟段 5，
+其中每段的相位偏差及整体的长度偏差须＜1 mm，同
+时发烟段与中空段段与段之间拼接间隙须＜0.5 mm。 
+ 
+图 10 合格的二元复合滤棒示意图 
+Fig.10 Schematic diagram of qualified binary composite filter rods 
+ 
+试验工艺剔除标准：拼接间隙≥0.5 mm、相位偏
+移≥1 mm、单元错位、单元缺失为缺陷棒，应予以检
+测剔除。 
+试验方法：对 YL43 型滤棒成型机组进行视觉成
+像检测剔除系统的改造，将设备运行速度设定为 200 
+m/min，待设备稳定运行 30 min 后，对生产出来的复
+
+
+
+===== page 7 =====
+中国烟草学报 Acta Tabacaria Sinica 2025 Vol.31 No.2  
+ 
+36 
+合滤棒进行随机取样，每次取样 30 支，每个班次取样
+10 次，连续进行 3 个班次的取样，每个班次生产时间
+为 7 h。再对 3 个班次中被检测剔除系统剔除的复合滤
+棒进行收集，检查剔除的滤棒数量是否与检测剔除系
+统数据一致，利用烟支综合测试台对取样的合格复合
+滤棒和剔除的废品滤棒进行测试，检查复合滤棒各段
+实际长度，统计合格复合滤棒符合设计值的数量和废
+品不合格复合滤棒符合设计值的数量。 
+ 
+3.2  试验验证 
+在 进行缺陷 检测 时 ，由 于 系统的固有 误 差
+（s=0.055 mm），在边界值（0.5 mm）附近存在误判风
+险，为此，调整在线判定标准，采用“0.5mm - n*s”
+作为新的阈值，以减少漏判。通过实验，发现当 n 取
+0.2 时，可以在不显著提高误判率的情况下，有效降低
+漏判率。此外，还采用误差补偿算法来进一步提高检
+测的准确性，该算法基于实时反馈调整检测阈值。 
+按照公式（11）对合格复合滤棒的检测准确率进
+行分析，按公式（12）（13）对不合格复合滤棒检测准
+确率和剔除准确率数据进行分析。 
+合格复合滤棒检测准确率=（
+验证为合格数量
+取样数量 ）
+× 100%                       （11） 
+不合格复合滤棒检测准确率=（
+验证不合格数量
+收集的剔除数量 ）× 100%                      （12） 
+不合格复合滤棒剔除准确率=（
+收集的剔除数量
+剔除系统显示剔除数量 ）× 100%                    （13） 
+表 1 可见，在 900 次合格品测试中，所有被标记
+为合格品的样品均被正确识别，但这并不意味着系统
+检测准确率为 100%。从统计角度验证这一结果的可
+靠性，使用二项式比例置信区间（binomial proportion 
+confidence interval ）进行计算，根据 Clopper-Pearson
+方法，当置信水平为 99.5%（α=0.005）时，准确率的
+置信区间为[98.5%, 99.9%] ，表明即使存在最小的误
+差，系统的性能也是极其可靠的。因此，可以断定系
+统检测准确率≥99.5%（α=0.005）。 
+表 2 可见，不合格品的检测准确率达到 99.9%，
+剔除准确率达到 100%，说明该系统的检测准确性和
+剔除准确性极高，能有效提高复合滤棒生产质量。 
+表 1 合格复合滤棒检测结果 
+Tab.1 Qualified composite filter rod test results 
+班次 取样数量/支 验证为合格数量/支 检测准确率/% 
+1 300 300 100 
+2 300 300 100 
+3 300 300 100 
+平均 300 300 100 
+表 2 不合格复合滤棒检测结果 
+Tab.2 Unqualified composite filter rod test results 
+班次 剔除系统显示剔除数量/支 收集的剔除数量/支 验证为不合格数量/支 检测准确率/% 剔除准确率/% 
+1 2138 2138 2138 100.00 100 
+2 2219 2219 2218 99.95 100 
+3 2316 2316 2314 99.91 100 
+平均 2224 2224 2223 99.96 100 
+ 
+合格和不合格复合滤棒在烟支综合测试台上的检
+测结果见图 11 所示。“不合格品”相比较于“合格品”
+存在相位偏移≥1 mm、拼接间隙≥0.5 mm、单元缺失
+或单元错位的缺陷，综合测试台能精准地进行检测识
+别。 
+
+
+===== page 8 =====
+卢晓波等  复合滤棒成型机组视觉成像检测剔除系统的设计应用   
+ 
+37 
+    
+合格品 不合格品 1 不合格品 2 不合格品 3 
+ 
+图 11 烟支综合测试台检测效果图 
+Fig.11 Detection effect diagram of cigarette comprehensive testing platform 
+ 
+4  结论 
+本文针对 YL43 滤棒成型机组现有的微波技术无
+法检测识别加热卷烟生产过程中带有铝箔卷纸的复合
+滤棒，基于视觉检测技术设计复合滤棒成型机组视觉
+成像检测剔除系统，实现了复合滤棒单元为铝箔卷纸
+包裹的棒身的检测剔除，对拼接间隙≥0.5 mm、相位
+偏移≥1 mm、单元缺失或单元错位的不合格复合滤棒
+均能 进行 有效的检测 和剔除，检测 准确率≥99.5%
+（α=0.005），剔除准确率 100%，避免了不合格半成品
+流入下一个生产环节。该系统实现了复合滤棒单元为
+铝箔卷纸包裹的棒身的精准检测与剔除，解决了铝箔
+卷纸为金属特性导致微波检测在现有 YL43 滤棒成型
+机组无法应用的不足，有效提高了复合滤棒质量和生
+产的稳定性。 
+ 
+参考文献 
+[1] 杨再勤，毛新彦，宋金砖，等. 一种电加热卷烟“2+2”卷制-
+复合-接装工艺[P]. 湖北省：CN113287799A, 2021-08-24. 
+YANG Zaiqin, MAO Xinyan, SONG Jinzhuan, et al. Electric 
+heating cigarette ‘2 + 2 ’ rolling-compounding-connecting process: 
+CN113287799A[P]. 2021-08-24. 
+[2] 国家烟草专卖局. 特种滤棒 第 2 部分：复合滤棒 活性炭-醋纤
+二元复合滤棒：YC/T 223.2—2014[S]. 2014. 
+发
+烟
+段 
+1 
+中
+空
+段 
+2 
+发
+烟
+段 
+3 
+中
+空
+段 
+4 
+发
+烟
+段 
+5 
+间隙≥
+0.5mm 单元
+缺失 
+间隙≥
+0.5mm 
+单元
+错位 
+单元
+错位 
+间隙≥
+0.5mm 
+单元
+错位 
+相位偏
+移≥
+1mm 
+相位偏
+移≥
+1mm 
+
+
+===== page 9 =====
+中国烟草学报 Acta Tabacaria Sinica 2025 Vol.31 No.2  
+ 
+38 
+YC/T 223.2 —2014 Special filter rod —Part 2: Composite filter 
+rod—Activated charcoal- acetate dual filter rod[S]. 
+[3] 傅靖刚，张建超，吴钊，等. 红外线光电检测系统在三元复合
+滤棒成型过程中的应用[J]. 烟草科技，2017, 50(8): 85-90. 
+FU Jinggang, ZHANG Jianchao, WU Zhao, et al. Application of 
+infrared photoelectric detection system to triple filter rod 
+production[J]. Tobacco Science & Technology, 2017, 50(8): 85-90. 
+[4] 赵宝生. 复合滤棒成型机组 微波检测剔除系统的设计应用 [J]. 
+烟草科技，2012(8):15-17, 21.  
+ZHAO Baosheng. Design and application of microwave detection 
+& rejection system in filter combiner[J]. Tobacco Science & 
+Technology, 2012(8):15-17, 21. 
+[5] 卢晓波，徐海，朱俊召，等. 小批量生产模式下柜式先进先出
+卷烟储存输送装置的改进[J]. 烟草科技，2023, 56(05): 1020-106. 
+LU Xiaobo, XU Hai, ZHU Junzhao, et al. Improvement of cabinet 
+style first in first out cigarette storage and conveyor device in small 
+batch production mode[J]. Tobacco Science & Technology, 2023, 
+56(05): 102-106.  
+[6] 胡国昌，王诗太，邓俊芳，等. 基于计算机视觉的吸烟行为分
+析方法及系统[J]. 中国烟草学报，2023, 29(6): 102-112.  
+HU Guochang, WANG Shitai, DENG Junfang, et al. A smoking 
+behavior analysis method and system based on computer vision[J]. 
+Acta Tabacaria Sinica, 2023, 29(6): 102-112. 
+[7] 刘军，辛秋生，李文灿，等. 基于加权 K-means 与 GhostNet 融
+合改进 YOLOv4 的卷烟厂物料输送巷道异物视觉检测方法[J]. 
+中国烟草学报，2023, 29(5): 42-48.  
+LIU Jun, XIN Qiusheng, LI Wencan, et al. Improved YOLOv4 
+visual detection method of foreign bodies in material delivery 
+roadway of cigarette factory based on the fusion of weighted 
+K-means and GhostNet[J]. Acta Tabacaria Sinica, 2023, 29(5): 
+42-48. 
+[8] 叶松涛. 接装纸涂胶在线检测及剔除系统的设计应用 [J]. 烟草
+科技，2012, 45(03): 25-27.  
+YE Songtao. Design and application of online detecting and 
+rejecting system for tipping paper gluing[J]. Tobacco Science & 
+Technology, 2012, 45(03): 25-27.  
+[9] 李钰靓，杨帅，范礼峰，等. 基于机器视觉的烟支搭口夹杂缺
+陷在线检测方法[J]. 烟草科技，2023, 56(02): 93-98.  
+LI Yuliang, YANG Shuai, FAN Lifeng, et al. Online inspection of 
+cigarette seam defects based on machine vision[J]. Tobacco 
+Science & Technology, 2023, 56(02): 93-98. 
+[10] 芶小珊. 基于数字图像处理技术的条码图像二值化处理[J]. 无
+线互联科技，2022, 19(23): 97-99. 
+GOU Xiaoshan. Binary processing of bar code image based on 
+digital image processing technology[J]. Wireless Internet 
+Technology, 2022, 19(23): 97-99. 
+[11] 李旭，赵文杰，杨凯达. 基于小目标预提取的 OTSU 分割方法[J]. 
+红外技术，2013(8): 492-496. 
+LI Xu, ZHAO Wenjie, YANG Kaida. OTSU segmentation method 
+based on small target pre extraction[J]. Infrared Technology, 2013 
+(8): 492-496. 
+ 
+Design and application of visual imaging detection and removal system for the composite filter 
+rod molding machine 
+LU Xiaobo, XU Hai*, ZHU Junzhao, ZHANG Yu, GAO Guannan, LIN Long , TANG Jun 
+China Tobacco Hubei Industrial Co., Ltd., Hubei 430040, China 
+Abstract: The existing microwave technology of YL43 filter rod molding unit is unable to detect and identify the composite filter rod with 
+aluminum foil roll paper during the heating cigarette production. A visual detection and removal system of composite filter rod is designed 
+based on the principle of visual imaging detection. The image gray difference of different elements of the composite filter rod was detected 
+by visual imaging, and the characteristics of different elements of the composite filter rod were distinguished. The system enables online 
+detection and removal of defective rods with issues such as excessive splicing gaps, phase offset, missing units, and misaligned units during 
+the forming process of composite filter rods. Testing was conducted on a binary composite filter rod produced by Hubei China Tobacco 
+Wuhan Cigarette Factory, consisting of a conventional cellulose acetate unit wrapped in ordinary paper and a smoking segment unit 
+wrapped in aluminum foil paper. The results showed that unqualified composite filter rods with splicing gap ≥0.5mm, phase offset ≥
+1mm, missing or misaligned units could be removed. The defect detection accuracy reached 0.1mm, the detection accuracy was ≥99.5% 
+(α=0.005), and the rejection accuracy was 100%. 
+Keywords: heating cigarettes; binary composite rod; visual imaging; detecting system 
+ 
+*Corresponding author. Email：
+xuhai@wh.hbtobacco.cn 
+ 
