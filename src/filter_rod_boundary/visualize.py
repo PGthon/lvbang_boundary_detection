@@ -101,12 +101,6 @@ def _draw_distance_markers(rgb: np.ndarray, result: DetectionResult) -> None:
 def make_overlay(gray: np.ndarray, result: DetectionResult) -> np.ndarray:
     rgb = _to_rgb(gray)
     y0, y1 = result.roi.y0, result.roi.y1
-    x0, x1 = result.roi.x0, result.roi.x1
-
-    rgb[y0:y1, max(0, x0 - 1) : min(rgb.shape[1], x0 + 1)] = [0, 180, 255]
-    rgb[y0:y1, max(0, x1 - 1) : min(rgb.shape[1], x1 + 1)] = [0, 180, 255]
-    rgb[max(0, y0 - 1) : min(rgb.shape[0], y0 + 1), x0:x1] = [0, 180, 255]
-    rgb[max(0, y1 - 1) : min(rgb.shape[0], y1 + 1), x0:x1] = [0, 180, 255]
 
     for line in result.lines:
         x = int(line.x)

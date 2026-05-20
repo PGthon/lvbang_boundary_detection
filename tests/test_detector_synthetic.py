@@ -134,6 +134,16 @@ def test_make_overlay_draws_detected_lines() -> None:
         assert overlay[result.roi.y0 + 2, x, 1] < 80
 
 
+def test_make_overlay_does_not_draw_roi_frame() -> None:
+    cfg = DetectionConfig(min_peak_distance=30, end_margin_ratio=0.05)
+    image = make_synthetic_image()
+    result = detect_segments(image, "synthetic.bmp", cfg)
+
+    overlay = make_overlay(image, result)
+
+    assert overlay[result.roi.y0, result.roi.x0].tolist() != [0, 180, 255]
+
+
 def test_make_overlay_draws_distance_markers_between_lines() -> None:
     cfg = DetectionConfig(min_peak_distance=30, end_margin_ratio=0.05)
     image = make_synthetic_image()
