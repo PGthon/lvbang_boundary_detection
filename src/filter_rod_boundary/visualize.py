@@ -1,0 +1,64 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import numpy as np
+
+from filter_rod_boundary.bmp_io import write_rgb_bmp
+from filter_rod_boundary.models import DetectionResult
+
+
+def _to_rgb(gray: np.ndarray) -> np.ndarray:
+    base = np.asarray(gray, dtype=np.uint8)
+    return np.repeat(base[:, :, None], 3, axis=2)
+
+
+def make_overlay(gray: np.ndarray, result: DetectionResult) -> np.ndarray:
+    rgb = _to_rgb(gray)
+    y0, y1 = result.roi.y0, result.roi.y1
+    x0, x1 = result.roi.x0, result.roi.x1
+
+    rgb[y0:y1, max(0, x0 - 1) : min(rgb.shape[1], x0 + 1)] = [0, 180, 255]
+    rgb[y0:y1, max(0, x1 - 1) : min(rgb.shape[1], x1 + 1)] = [0, 180, 255]
+    rgb[max(0, y0 - 1) : min(rgb.shape[0], y0 + 1), x0:x1] = [0, 180, 255]
+    rgb[max(0, y1 - 1) : min(rgb.shape[0], y1 + 1), x0:x1] = [0, 180, 255]
+
+    for line in result.lines:
+        x = int(line.x)
+        x_start = max(0, x - 2)
+        x_end = min(rgb.shape[1], x + 3)
+        rgb[y0:y1, x_start:x_end] = [255, 32, 32]
+    return rgb
+
+
+def save_overlay(path: str | Path, gray: np.ndarray, result: DetectionResult) -> None:
+    write_rgb_bmp(path, make_overlay(gray, result))
+
+
+def save_response_debug(path: str | Path, result: DetectionResult) -> None:
+    width = max(200, int(result.response_y.size))
+    height = 220
+    canvas = np.full((height, width, 3), 245, dtype=np.uint8)
+    values = result.response_y
+    if values.size == 0:
+        write_rgb_bmp(path, canvas)
+        return
+
+    xs = np.linspace(0, width - 1, values.size).astype(int)
+    ys = (height - 20 - values * (height - 40)).astype(int)
+    for idx in range(1, len(xs)):
+        x0, x1 = xs[idx - 1], xs[idx]
+        y0, y1 = ys[idx - 1], ys[idx]
+        steps = max(abs(x1 - x0), abs(y1 - y0), 1)
+        for step in range(steps + 1):
+            x = int(round(x0 + (x1 - x0) * step / steps))
+            y = int(round(y0 + (y1 - y0) * step / steps))
+            if 0 <= x < width and 0 <= y < height:
+                canvas[y, x] = [30, 90, 220]
+
+    response_start = int(result.response_x[0]) if result.response_x.size else 0
+    response_span = max(1, int(result.response_x[-1] - result.response_x[0])) if result.response_x.size else 1
+    for line in result.lines:
+        x_plot = int((line.x - response_start) / response_span * (width - 1))
+        canvas[:, max(0, x_plot - 1) : min(width, x_plot + 2)] = [220, 40, 40]
+    write_rgb_bmp(path, canvas)

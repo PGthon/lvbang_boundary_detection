@@ -1,0 +1,14 @@
+__pycache__/
+.pytest_cache/
+.superpowers/
+*.pyc
+*.pyo
+versions/
+outputs/
+outputs_margin014/
+outputs_speed_test/
+annotations/*.log
+annotations/*.csv
+*.egg-info/
+.venv/
+venv/

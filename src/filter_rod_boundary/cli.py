@@ -1,0 +1,111 @@
+from __future__ import annotations
+
+import argparse
+import csv
+from pathlib import Path
+
+from filter_rod_boundary.bmp_io import read_gray_bmp
+from filter_rod_boundary.detector import detect_segments
+from filter_rod_boundary.models import DetectionConfig, DetectionResult
+from filter_rod_boundary.visualize import save_overlay, save_response_debug
+
+
+def _iter_bmp_paths(input_path: Path) -> list[Path]:
+    if input_path.is_file():
+        return [input_path] if input_path.suffix.lower() == ".bmp" else []
+    return sorted(path for path in input_path.rglob("*.bmp") if path.is_file())
+
+
+def _safe_stem(path: Path, root: Path) -> str:
+    try:
+        rel = path.relative_to(root if root.is_dir() else root.parent)
+    except ValueError:
+        rel = path.name
+    if isinstance(rel, Path):
+        parts = rel.with_suffix("").parts
+    else:
+        parts = (Path(rel).stem,)
+    return "__".join(parts)
+
+
+def _row_for_result(result: DetectionResult, expected_lines: int) -> dict[str, str]:
+    row: dict[str, str] = {
+        "image_path": result.image_path,
+        "status": result.status,
+        "overall_confidence": f"{result.overall_confidence:.4f}",
+        "roi_x0": str(result.roi.x0),
+        "roi_y0": str(result.roi.y0),
+        "roi_x1": str(result.roi.x1),
+        "roi_y1": str(result.roi.y1),
+    }
+    for idx in range(expected_lines):
+        if idx < len(result.lines):
+            row[f"line_{idx + 1}_x"] = str(result.lines[idx].x)
+            row[f"line_{idx + 1}_confidence"] = f"{result.lines[idx].confidence:.4f}"
+        else:
+            row[f"line_{idx + 1}_x"] = ""
+            row[f"line_{idx + 1}_confidence"] = ""
+    return row
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Detect filter rod internal segment boundaries")
+    parser.add_argument("--input", default="data", help="BMP file or directory to process")
+    parser.add_argument("--output", default="outputs", help="Directory for CSV, overlays, and debug images")
+    parser.add_argument("--expected-lines", type=int, default=4)
+    parser.add_argument("--min-peak-distance", type=int, default=80)
+    parser.add_argument("--end-margin-ratio", type=float, default=0.08)
+    parser.add_argument("--no-debug", action="store_true", help="Do not save response debug images")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    input_path = Path(args.input)
+    output_dir = Path(args.output)
+    overlay_dir = output_dir / "overlays"
+    debug_dir = output_dir / "debug"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    overlay_dir.mkdir(parents=True, exist_ok=True)
+    if not args.no_debug:
+        debug_dir.mkdir(parents=True, exist_ok=True)
+
+    cfg = DetectionConfig(
+        expected_lines=args.expected_lines,
+        min_peak_distance=args.min_peak_distance,
+        end_margin_ratio=args.end_margin_ratio,
+    )
+    image_paths = _iter_bmp_paths(input_path)
+    rows: list[dict[str, str]] = []
+    for image_path in image_paths:
+        gray = read_gray_bmp(image_path)
+        result = detect_segments(gray, str(image_path), cfg)
+        safe_stem = _safe_stem(image_path, input_path)
+        save_overlay(overlay_dir / f"{safe_stem}.bmp", gray, result)
+        if not args.no_debug:
+            save_response_debug(debug_dir / f"{safe_stem}_response.bmp", result)
+        rows.append(_row_for_result(result, args.expected_lines))
+
+    fieldnames = [
+        "image_path",
+        "status",
+        "overall_confidence",
+        "roi_x0",
+        "roi_y0",
+        "roi_x1",
+        "roi_y1",
+    ]
+    for idx in range(args.expected_lines):
+        fieldnames.extend([f"line_{idx + 1}_x", f"line_{idx + 1}_confidence"])
+
+    with (output_dir / "results.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+
+    print(f"processed={len(rows)} output={output_dir}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
